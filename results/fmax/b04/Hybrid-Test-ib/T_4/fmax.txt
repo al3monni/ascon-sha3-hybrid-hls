@@ -1,0 +1,14 @@
+design:            b04
+variant:           Hybrid-Test-ib
+ctrl:              ib
+rtl:               T_4 (csynth @ 4 ns)
+fmax_MHz:          315
+f_achieved_MHz:    315.7
+LUT_at_fmax:       3531
+FF_at_fmax:        3283
+lowest_fail_MHz:   320
+method:            bisection, resolution 5 MHz
+probes:            5 (5 new, 0 resumed)
+minutes:           44
+stop:              converged: hi - lo <= 5 MHz
+source:            Vivado OOC post-route (export_design -flow impl, default strategies)

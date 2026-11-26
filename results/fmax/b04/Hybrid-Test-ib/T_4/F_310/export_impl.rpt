@@ -1,0 +1,221 @@
+================================================================
+== Vivado Place & Route Results
+================================================================
++ General Information:
+    * Date:            Fri Nov 20 06:19:34 +0100 2026
+    * Version:         2025.1 (Build 6214317 on Sep 11 2025)
+    * Project:         F_310
+    * Solution:        hls (Vivado IP Flow Target)
+    * Product family:  zynquplus
+    * Target device:   xck26-sfvc784-2LV-c
+
+
+================================================================
+== Run Constraints & Options
+================================================================
++ Design Constraints & Options:
+    * Place & Route target clock:  3.226 ns
+    * C-Synthesis target clock:    4 ns
+    * C-Synthesis uncertainty:     27%
+
++ RTL Synthesis Options:
+    * config_export -vivado_synth_strategy:     default
+    * config_export -vivado_synth_design_args:  -directive sdx_optimization_effort_high
+
++ Place & Route Options:
+    * config_export -vivado_impl_strategy:  default
+    * config_export -vivado_phys_opt:       auto
+
++ Reporting Options:
+    * config_export -vivado_report_level:      2
+    * config_export -vivado_max_timing_paths:  10
+
+
+================================================================
+== Place & Route Resource Summary
+================================================================
+LUT:              3512
+FF:               3283
+DSP:              0
+BRAM:             0
+URAM:             0
+SRL:              0
+
+
+================================================================
+== Place & Route Timing Summary
+================================================================
+* Timing was met
++----------------+-------------+
+| Timing         | Period (ns) |
++----------------+-------------+
+| Target         | 3.226       |
+| Post-Synthesis | 2.658       |
+| Post-Route     | 3.193       |
++----------------+-------------+
+
+
+================================================================
+== Place & Route Resources
+================================================================
++--------------------------------------------+------+------+-----+------+------+-----+--------+------+---------+----------+--------+
+| Name                                       | LUT  | FF   | DSP | BRAM | URAM | SRL | Pragma | Impl | Latency | Variable | Source |
++--------------------------------------------+------+------+-----+------+------+-----+--------+------+---------+----------+--------+
+| inst                                       | 3512 | 3283 |     |      |      |     |        |      |         |          |        |
+|   (inst)                                   | 107  | 589  |     |      |      |     |        |      |         |          |        |
+|   H_st_U                                   | 748  | 320  |     |      |      |     |        |      |         |          |        |
+|   grp_hash_top_Pipeline_init_loop_fu_242   |      |      |     |      |      |     |        |      |         |          |        |
+|   grp_hash_top_Pipeline_output_loop_fu_255 | 59   | 25   |     |      |      |     |        |      |         |          |        |
+|   grp_keccakf_asconp12_fu_248              | 2298 | 2028 |     |      |      |     |        |      |         |          |        |
+|     (grp_keccakf_asconp12_fu_248)          | 316  | 635  |     |      |      |     |        |      |         |          |        |
+|   regslice_both_in_r_V_data_V_U            | 84   | 133  |     |      |      |     |        |      |         |          |        |
+|   regslice_both_in_r_V_last_V_U            |      |      |     |      |      |     |        |      |         |          |        |
+|   regslice_both_out_r_V_data_V_U           | 165  | 133  |     |      |      |     |        |      |         |          |        |
+|   regslice_both_out_r_V_keep_V_U           |      |      |     |      |      |     |        |      |         |          |        |
+|   regslice_both_out_r_V_last_V_U           |      |      |     |      |      |     |        |      |         |          |        |
+|   regslice_both_out_r_V_strb_V_U           |      |      |     |      |      |     |        |      |         |          |        |
++--------------------------------------------+------+------+-----+------+------+-----+--------+------+---------+----------+--------+
+
+
+================================================================
+== Place & Route Fail Fast
+================================================================
++-----------------------------------------------------------+-----------+--------+--------+
+| Criteria                                                  | Guideline | Actual | Status |
++-----------------------------------------------------------+-----------+--------+--------+
+| LUT                                                       | 70%       | 3.00%  | OK     |
+| FD                                                        | 50%       | 1.40%  | OK     |
+| LUTRAM+SRL                                                | 25%       | 0.43%  | OK     |
+| CARRY8                                                    | 25%       | 0.26%  | OK     |
+| MUXF7                                                     | 15%       | 0.09%  | OK     |
+| DSP                                                       | 80%       | 0.00%  | OK     |
+| RAMB/FIFO                                                 | 80%       | 0.00%  | OK     |
+| URAM                                                      | 80%       | 0.00%  | OK     |
+| DSP+RAMB+URAM (Avg)                                       | 70%       | 0.00%  | OK     |
+| BUFGCE* + BUFGCTRL                                        | 24        | 0      | OK     |
+| DONT_TOUCH (cells/nets)                                   | 0         | 0      | OK     |
+| MARK_DEBUG (nets)                                         | 0         | 0      | OK     |
+| Control Sets                                              | 2196      | 69     | OK     |
+| Average Fanout for modules > 100k cells                   | 4         | 3.57   | OK     |
+| Max Average Fanout for modules > 100k cells               | 4         | 0      | OK     |
+| Non-FD high fanout nets > 10k loads                       | 0         | 0      | OK     |
++-----------------------------------------------------------+-----------+--------+--------+
+| TIMING-6 (No common primary clock between related clocks) | 0         | 0      | OK     |
+| TIMING-7 (No common node between related clocks)          | 0         | 0      | OK     |
+| TIMING-8 (No common period between related clocks)        | 0         | 0      | OK     |
+| TIMING-14 (LUT on the clock tree)                         | 0         | 0      | OK     |
+| TIMING-35 (No common node in paths with the same clock)   | 0         | 0      | OK     |
++-----------------------------------------------------------+-----------+--------+--------+
+| Number of paths above max LUT budgeting (0.391ns)         | 0         | 0      | OK     |
+| Number of paths above max Net budgeting (0.263ns)         | 0         | 0      | OK     |
++-----------------------------------------------------------+-----------+--------+--------+
+
+
+================================================================
+== Place & Route Timing Paths
+================================================================
+* Timing was met
++-------+-------+-------------------------------------------------+-----------------------------------------------------+--------------+------------+----------------+----------------+--------------+
+| Path  | SLACK | STARTPOINT PIN                                  | ENDPOINT PIN                                        | LOGIC LEVELS | MAX FANOUT | DATAPATH DELAY | DATAPATH LOGIC | DATAPATH NET |
+|       |       |                                                 |                                                     |              |            |                |          DELAY |        DELAY |
++-------+-------+-------------------------------------------------+-----------------------------------------------------+--------------+------------+----------------+----------------+--------------+
+| Path1 | 0.033 | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]/C | grp_keccakf_asconp12_fu_248/bc_14_fu_318_reg[52]/CE |            0 |        323 |          3.065 |          0.113 |        2.952 |
+| Path2 | 0.033 | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]/C | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[48]/CE |            0 |        323 |          3.065 |          0.113 |        2.952 |
+| Path3 | 0.035 | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]/C | grp_keccakf_asconp12_fu_248/bc_13_fu_314_reg[52]/CE |            0 |        323 |          3.063 |          0.113 |        2.950 |
+| Path4 | 0.035 | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]/C | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[47]/CE |            0 |        323 |          3.063 |          0.113 |        2.950 |
+| Path5 | 0.068 | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]/C | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[52]/CE |            0 |        323 |          3.030 |          0.113 |        2.917 |
++-------+-------+-------------------------------------------------+-----------------------------------------------------+--------------+------------+----------------+----------------+--------------+
+
+    +--------------------------------------------------+-------------------+
+    | Path1 Cells                                      | Primitive Type    |
+    +--------------------------------------------------+-------------------+
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_14_fu_318_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[48] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_13_fu_314_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[47] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[52] | REGISTER.SDR.FDRE |
+    +--------------------------------------------------+-------------------+
+
+    +--------------------------------------------------+-------------------+
+    | Path2 Cells                                      | Primitive Type    |
+    +--------------------------------------------------+-------------------+
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_14_fu_318_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[48] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_13_fu_314_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[47] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[52] | REGISTER.SDR.FDRE |
+    +--------------------------------------------------+-------------------+
+
+    +--------------------------------------------------+-------------------+
+    | Path3 Cells                                      | Primitive Type    |
+    +--------------------------------------------------+-------------------+
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_14_fu_318_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[48] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_13_fu_314_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[47] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[52] | REGISTER.SDR.FDRE |
+    +--------------------------------------------------+-------------------+
+
+    +--------------------------------------------------+-------------------+
+    | Path4 Cells                                      | Primitive Type    |
+    +--------------------------------------------------+-------------------+
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_14_fu_318_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[48] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_13_fu_314_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[47] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[52] | REGISTER.SDR.FDRE |
+    +--------------------------------------------------+-------------------+
+
+    +--------------------------------------------------+-------------------+
+    | Path5 Cells                                      | Primitive Type    |
+    +--------------------------------------------------+-------------------+
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_14_fu_318_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[48] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_13_fu_314_reg[52] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[47] | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/ap_CS_fsm_reg[14]    | REGISTER.SDR.FDRE |
+    | grp_keccakf_asconp12_fu_248/bc_15_fu_322_reg[52] | REGISTER.SDR.FDRE |
+    +--------------------------------------------------+-------------------+
+
+
+================================================================
+== Place & Route Vivado Reports
+================================================================
++--------------------------+------------------------------------------------------------------+
+| Report Type              | Report Location                                                  |
++--------------------------+------------------------------------------------------------------+
+| design_analysis          | impl/verilog/report/hash_top_design_analysis_routed.rpt          |
+| failfast                 | impl/verilog/report/hash_top_failfast_routed.rpt                 |
+| power                    | impl/verilog/report/hash_top_power_routed.rpt                    |
+| status                   | impl/verilog/report/hash_top_status_routed.rpt                   |
+| timing                   | impl/verilog/report/hash_top_timing_routed.rpt                   |
+| timing_paths             | impl/verilog/report/hash_top_timing_paths_routed.rpt             |
+| utilization              | impl/verilog/report/hash_top_utilization_routed.rpt              |
+| utilization_hierarchical | impl/verilog/report/hash_top_utilization_hierarchical_routed.rpt |
++--------------------------+------------------------------------------------------------------+
+
+

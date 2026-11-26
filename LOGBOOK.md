@@ -30,6 +30,7 @@ Storico delle modifiche al codice e alla configurazione, dalla base di partenza 
 | [LOG-013](#log-013--b-01-rimozione-della-union-sullo-stato) | 2026-11-05 | B-01: rimozione della `union` sullo stato (branch `b01-remove-union`) | Hybrid, SHA-3, Ascon |
 | [LOG-014](#log-014--b-03-interfaccia-axi4-stream--axi4-lite) | 2026-11-06 | B-03: interfaccia AXI4-Stream + AXI4-Lite (branch `b03-axi-stream`) | Hybrid, SHA-3, Ascon |
 | [LOG-015](#log-015--b-04-versione-in-band-e-flusso-vivado-per-la-kv260) | 2026-11-12/13 | B-04: versione in-band (senza AXI4-Lite) e flusso Vivado 2025.1.1 per la KV260 (block design, bitstream, prova su scheda) | Hybrid, SHA-3, Ascon |
+| [LOG-016](#log-016--ricerca-della-fmax-per-rtl-e-sweep-del-clock-hls) | 2026-11-20/21 | Ricerca della Fmax per RTL, sweep del clock HLS sull'ibrido, Fmax delle standalone, area equivalente nel posizionamento SOTA | Hybrid, SHA-3, Ascon |
 
 ---
 
@@ -721,6 +722,81 @@ Il tempo per messaggio è un tempo di sistema, misurato lato utente intorno a `i
 
 ---
 
+## LOG-016 — Ricerca della Fmax per RTL e sweep del clock HLS
+
+**Contesto.** È la seconda parte del metodo di LOG-010. La metrica è throughput/area, quindi per ogni RTL servono tre misure: la Fmax post-route, i cicli per blocco dalla cosim e l'area alla Fmax. Due fasi:
+1. **Sweep del clock target HLS** sull'ibrido: cambia l'RTL, quindi cambiano cicli e area.
+2. **Ricerca della Fmax in Vivado** su ogni RTL fissato (`config_export -vivado_clock`, senza rifare csynth).
+
+Si lavora solo sulla versione `ib`; la versione `lite` si misura dopo, a configurazione fissata. I sorgenti restano quelli del design `b04`.
+
+**Decisioni**
+- **Fmax** = frequenza più alta con timing rispettato (WNS ≥ 0) in un probe OOC post-route. Ricerca a bisezione: passi da 25 MHz fino al primo probe fallito, poi risoluzione di 5 MHz, al massimo 12 probe nuovi per RTL.
+- **Sweep T_HLS sull'ibrido:** 10, 8, 6.67, 5, 4, 3.33 ns. Per ogni RTL si eseguono le cosim di throughput (`sha3-256`, `sha3-512`, `ascon`, più le configurazioni di linearità `sha3-256v` e `sha3-512v`) e la ricerca della Fmax su tutti gli RTL, non su una selezione.
+- **Criterio:** per ogni algoritmo, fronte di Pareto (TP, LUT); come criterio aggregato, la media geometrica dei TP/kLUT. T_10 è il riferimento, perché è l'RTL dei bitstream b04.
+- **C_blk per la versione `ib`.** Con `ap_ctrl_none` la cosim misura le latenze dall'inizio della simulazione, quindi C_blk = (max − 2·min) / k. La formula ridà i valori di LOG-015 (3290 / 3268 / 449).
+- **Standalone:** solo T_HLS = 10 ns, con la stessa ricerca della Fmax.
+
+**Modifiche**
+- `scripts/hls/fmax_search.tcl` (nuovo nel commit wip `2cbbf0e`, poi esteso): ricerca della Fmax su un RTL fissato, in modalità griglia o bisezione. Nel commit `218bba8`:
+  - **[WAS]** risultati in `results/fmax/<D>/<V>/` → **[OPT]** una cartella per RTL, `T_<ns>/`, con log e file di avanzamento separati: più RTL della stessa variante possono girare in parallelo;
+  - **ripresa** da `points.csv` (`RESUME=1`): i probe già fatti non vengono rifatti, e una notte interrotta riparte da dove si era fermata;
+  - `MAX_RUNS` conta solo i probe nuovi; il calcolo del probe successivo è in `bisect_next`.
+- `scripts/hls/run_point.tcl`: con `F_VIVADO`, componenti in `build/fmax/<D>/<V>/T_<ns>/F_<MHz>/` [OPT] (una cartella per RTL).
+- `scripts/hls/tp_analysis.tcl` (nuovo): C_blk (`lite` o `ib`), controllo di linearità, TP, TP/kLUT, fronte di Pareto per algoritmo, media geometrica, classifica → `results/fmax/<D>/<V>/tp_sweep.{csv,txt}`. Legge `TP_CFG` da `main.cpp`, così lunghezze e rate restano allineati al testbench.
+- `scripts/hls/run_fmax_night.bat` (nuovo): esecuzione non presidiata, riavviabile:
+  - fase 1: punti HLS e cosim di throughput, in sequenza;
+  - `collect.tcl`;
+  - fase 2: ricerca della Fmax in due ondate da tre ricerche in parallelo;
+  - `collect.tcl` e `tp_analysis.tcl`;
+  - variabili `NIGHT_*` per variante, griglia e ondate; ogni `vitis-run` gira in un `cmd /v:off`.
+- `scripts/hls/run_fmax.bat`, `run_fmax_point.bat`: intestazioni aggiornate ai nuovi percorsi.
+- `results/fmax/b04/*-ib/` → `T_10/` (`git mv`), per allinearsi alla nuova struttura.
+- Commit wip `2cbbf0e`: anche `scripts/vivado/template.tcl` e `README_template.md` (flusso Vivado generico, riusabile per altri IP) e `docs/reports/porting_flusso_vivado.md`.
+
+**Verifica**
+- `fmax_search.tcl` provato con `tclsh` e una finta `run_fmax_point`: la ripresa e la bisezione convergono alla Fmax fittizia, e un nuovo lancio su un RTL concluso non rifà probe.
+- `tp_analysis.tcl` sui dati reali di T_10 coincide con il calcolo a mano.
+- Esecuzione reale:
+  - ibrido nella notte del 20/11: 6 RTL, circa 3 ore e 20 minuti, nessun passo fallito;
+  - SHA-3 e Ascon standalone il 21/11.
+
+**Risultati — sweep T_HLS sull'ibrido** (`results/fmax/b04/Hybrid-Test-ib/tp_sweep.txt`; ogni RTL alla propria Fmax)
+
+| T_HLS [ns] | Fmax [MHz] | LUT | FF | C_blk SHA3-256 | C_blk SHA3-512 | C_blk Ascon | TP SHA3-256 [Mbps] | Media geom. TP/kLUT |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10 | 310 | 3468 | 3078 | 3290 | 3268 | 448.9 | 102.5 | 18.11 |
+| 8 | 310 | 3468 | 3078 | 3290 | 3268 | 448.9 | 102.5 | 18.11 |
+| 6.67 | 310 | 3468 | 3078 | 3290 | 3268 | 448.9 | 102.5 | 18.11 |
+| 5 | 315 | 3539 | 3082 | 3314 | 3292 | 448.9 | 103.4 | 17.94 |
+| 4 | 315 | 3531 | 3283 | 3914 | 3892 | 448.9 | 87.6 | 16.09 |
+| 3.33 | 340 | 3736 | 3950 | 4387 | 4357 | 509.9 | 84.3 | 14.58 |
+
+**Risultati — Fmax a T_HLS = 10 ns** (versione `ib`, OOC post-route, area e CLB al probe di Fmax dal report di utilizzo *routed*)
+
+| Variante | Fmax [MHz] (primo fallito) | LUT | FF | CLB | RAMB36 | C_blk | TP [Mbps] | TP/kLUT |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| Hybrid | 310 (315) | 3468 | 3078 | 744 | 0 | 3290 / 448.9 | 102.5 / 44.2 | 29.6 / 12.7 |
+| SHA-3 | 370 (375) | 2456 | 2466 | 511 | 0 | 3266 | 123.3 | 50.2 |
+| Ascon | 390 (395) | 1036 | 1219 | 198 | 2 | 23.9 | 1044.1 | 1007.8 |
+
+Per l'ibrido i valori sono SHA3-256 / Ascon. Su SHA3-512 l'ibrido fa 54.6 Mbps e lo standalone 65.7.
+
+**Osservazioni**
+- **Stringere T_HLS non conviene.** L'Fmax resta tra 310 e 340 MHz, mentre i cicli per blocco crescono (SHA3-256 da 3290 a 4387). Le stime di timing di Vitis HLS sono pessimistiche: l'RTL schedulato a 10 ns chiude a 310 MHz post-route. Per i prossimi design si tiene T_HLS = 10 ns e si esplora la frequenza in Vivado.
+- **T_10, T_8 e T_6.67** danno risultati identici in tutto (cicli, Fmax, LUT, FF): molto probabilmente sono lo stesso RTL. Il confronto diretto dei Verilog è ⏳.
+- **Area e vincolo.** Rispetto al probe a 250 MHz della prima griglia (commit `2cbbf0e`), l'ibrido alla Fmax usa 45 LUT in più (3468 contro 3423): un vincolo più stretto costa poca area.
+- **Ibrido contro standalone.** L'ibrido ha una Fmax inferiore (310 MHz contro 370 e 390) e più area. Il percorso critico dei tre RTL non è ancora stato analizzato.
+- **Linearità.** `sha3-256v` dà circa il 2 % di cicli in meno della configurazione principale, sia nell'ibrido (3224 contro 3290) sia nello SHA-3 standalone (3201 contro 3266); `sha3-512v` torna. Da chiarire prima di citare il TP assoluto di SHA3-256 ⏳.
+- **Area equivalente** (formula 10 di Rubattu et al., `docs/reports/posizionamento_sota.md` §3): ibrido 5952 LUT6 eq., SHA-3 4088, Ascon 2736, di cui 1152 di memoria. In area equivalente l'ibrido è dominato dalle standalone in entrambe le modalità. Il riempimento delle CLB dei nostri RTL (58–65 %) è più basso di quello dei core RTL di riferimento (82–87 %).
+- **Fmax del sistema.** Queste Fmax sono quelle dell'IP da solo (OOC). La Fmax del sistema sulla KV260, con PS, DMA e SmartConnect sullo stesso clock, è ancora da misurare (B-10); oggi i bitstream girano a 100 MHz.
+
+**Note**
+- `fmax.txt` è scritto da Windows con fine riga CRLF: negli script bash togliere `\r` (`tr -d '\r'`) prima di usare i valori in un percorso.
+- `docs/reports/posizionamento_sota.md` e `stato_arte_fpga.xlsx` aggiornati: area equivalente (fogli *Area equivalente* e *Parametri vendor*) e valori b04 del nostro acceleratore.
+
+---
+
 ## Backlog
 
 Attività pianificate, in ordine di priorità. Quando un'attività parte, riceve un `LOG-NNN`.
@@ -731,8 +807,12 @@ Attività pianificate, in ordine di priorità. Quando un'attività parte, riceve
 | B-02 | Rompere la dipendenza seriale in `rho_pi()` | Hybrid, SHA-3 | `ottimizzazioni_logiche_{hybrid,sha3}.md` §2 | da fare |
 | B-03 | **Wrapper AXI4-Stream** (LOG-014: fatto nelle tre varianti; scelto AXI4-Lite + `inlen`/TLAST) (`hls::stream` + `ap_axiu`, TLAST sull'ultimo beat) per l'integrazione con AXI DMA. Da decidere: controllo via AXI-Lite oppure header in-band + `ap_ctrl_none` (32 bit, compatibile con il driver `uniss_dma` di [mdc-suite/AXI-based-driver-applications](https://github.com/mdc-suite/AXI-based-driver-applications)). Bozza AXI-Lite a 8 bit già verificata in C (KAT + TLAST) | Hybrid → poi tutte | `docs/optimizations/*` §3/§4 | fatto (branch `b03-axi-stream`) |
 | B-04 | Block design Vivado: Zynq MPSoC + AXI DMA + IP, bitstream/`.xsa`, applicazione di test sulla KV260 (LOG-015: bitstream delle 6 configurazioni `lite` / `ib`; prova su scheda superata in tutte e 6, tutti i digest corretti) | tutte | `scripts/vivado/`, `sw/kv260/` | fatto (branch `b04-vivado`) |
-| B-05 | Dataset di tesi: area stimata vs reale, II di sintesi vs II osservato in cosim, throughput/area per algoritmo | tutte | — | da fare |
+| B-05 | Dataset di tesi: area stimata vs reale, II di sintesi vs II osservato in cosim, throughput/area per algoritmo (LOG-016: TP/area alla Fmax per le tre varianti `ib`) | tutte | — | in corso |
 | B-06 | Pulizia: rimuovere `keccakf_rndc` non usato in `keccakf_asconp12()` (Hybrid) e le variabili inutilizzate (`i`, `j`) | Hybrid | LOG-001 | da fare |
 | B-07 | Ottimizzazioni Ascon minori: ~~azzerare solo 5 word in `hash_init`~~ (fatto in B-01), absorb a granularità di word | Ascon | `ottimizzazioni_logiche_ascon.md` §2–3 | da fare |
 | B-08 | Rivalutare `PIPELINE II=1` su `rounds_loop`: in SHA-3 E5 ≈17× throughput/area a ≈2.8× LUT. Ha senso se la metrica è throughput/area e non area pura; da misurare dopo B-01 | SHA-3, Hybrid | LOG-006 | da fare |
+| B-09 | Partizionamento esplicito dello stato (`ARRAY_PARTITION`), sbloccato da B-01 (`AUTO_PARTITION=off` di default, LOG-013). È l'intervento con più impatto sui cicli per blocco | Hybrid → poi tutte | LOG-013, LOG-016 | da fare |
+| B-10 | Fmax del sistema sulla KV260 (block design con PS, AXI DMA e SmartConnect): sweep di `pl_clk0` con `build_bd.tcl` (`PL_MHZ`), uscite separate per frequenza, frequenza reale di `pl_clk0` e blocco del percorso critico; bitstream e prova su scheda alla frequenza trovata | Hybrid (poi tutte) | LOG-015, LOG-016 | da fare |
+| B-11 | Chiarire lo scarto del 2 % tra `sha3-256` e `sha3-256v` nella cosim di throughput | Hybrid, SHA-3 | LOG-016 | da fare |
+| B-12 | Fmax e TP/area della versione `lite`, a configurazione fissata | tutte | LOG-016 | da fare |
 | — | Dopo ogni modifica logica che cambia l'IP: incrementare `ip.version` nel package | tutte | — | regola |
