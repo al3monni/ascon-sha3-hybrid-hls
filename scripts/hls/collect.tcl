@@ -186,6 +186,21 @@ proc col_archive {comp dst} {
     }
 }
 
+# [OPT] B-13 (LOG-017): snapshot of the testbench that produced the cosim reports of a
+#       variant: results/hls/<DESIGN>/<VARIANT>/tb_main.cpp. tp_analysis.tcl reads the TP_CFG
+#       lengths from here, so a design stays analyzable after main.cpp changes (B-13 moved
+#       the throughput configs to steady state). Written by the first collect of the design,
+#       never overwritten: a later collect must not replace it with a newer testbench.
+proc col_tb_snapshot {variant dst} {
+    regsub {-(ib|lite)$} $variant "" src
+    set tb  [file join $::ROOT $src main.cpp]
+    set out [file join $dst tb_main.cpp]
+    if {[file exists $tb] && ![file exists $out]} {
+        file mkdir $dst
+        file copy $tb $out
+    }
+}
+
 # --- Main --------------------------------------------------------------------
 
 set rows {}
@@ -195,6 +210,8 @@ foreach vdir [lsort [glob -nocomplain -type d -directory $BUILD *]] {
     foreach c [glob -nocomplain -type d -directory $vdir T_*] {
         lappend points [list [col_tns [file tail $c]] $c]
     }
+    # [OPT] B-13: testbench snapshot (see col_tb_snapshot)
+    if {[llength $points] > 0} { col_tb_snapshot $variant [file join $OUT $variant] }
     # Slowest clock first
     foreach p [lsort -real -decreasing -index 0 $points] {
         lassign $p tns comp

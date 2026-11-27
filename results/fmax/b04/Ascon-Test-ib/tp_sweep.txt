@@ -1,10 +1,10 @@
 LOG-016 - throughput/area of the HLS clock sweep, each RTL at its own Fmax
 design: b04   variant: Ascon-Test-ib   ctrl: ib   reference RTL: T_HLS = 10 ns (b04 bitstreams)
 TP = r*8*Fmax/C_blk [Mbit/s]; TP/A = TP per kLUT at Fmax; score = geometric mean of TP/A over: ascon
-Fmax and area: Vivado OOC post-route (fmax_search.tcl); C_blk: cosim ((max - 2*min)/k)
+Fmax and area: Vivado OOC post-route (fmax_search.tcl); C_blk: cosim ((max + interval - 2*min)/k)
 
 T_ns     Fmax    LUT     FF | ascon: C_blk TP TP/kLUT P    |    score rank
-10        390   1036   1219 |    23.9  1044.1  1007.8 *    |  1007.80    1  (reference)
+10        390   1036   1219 |    24.0  1041.4  1005.2 *    |  1005.17    1  (reference)
 
 P: * = on the Pareto front (TP max, LUT min) of that algorithm
 Ranking (score): 10 ns

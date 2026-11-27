@@ -1,13 +1,13 @@
 LOG-016 - throughput/area of the HLS clock sweep, each RTL at its own Fmax
 design: b04   variant: Sha-Test-ib   ctrl: ib   reference RTL: T_HLS = 10 ns (b04 bitstreams)
 TP = r*8*Fmax/C_blk [Mbit/s]; TP/A = TP per kLUT at Fmax; score = geometric mean of TP/A over: sha3-256 sha3-512
-Fmax and area: Vivado OOC post-route (fmax_search.tcl); C_blk: cosim ((max - 2*min)/k)
+Fmax and area: Vivado OOC post-route (fmax_search.tcl); C_blk: cosim ((max + interval - 2*min)/k)
 
 T_ns     Fmax    LUT     FF | sha3-256: C_blk TP TP/kLUT P | sha3-512: C_blk TP TP/kLUT P |    score rank
-10        370   2456   2466 |  3266.0   123.3    50.2 *    |  3244.0    65.7    26.7 *    |    36.64    1  (reference)
+10        370   2456   2466 |  3268.0   123.2    50.2 *    |  3244.7    65.7    26.7 *    |    36.62    1  (reference)
 
 P: * = on the Pareto front (TP max, LUT min) of that algorithm
 Ranking (score): 10 ns
 
 Warnings:
-  - T_10: sha3-256 C_blk 3266.0 vs sha3-256v 3201.0 (2.0 %)
+  none

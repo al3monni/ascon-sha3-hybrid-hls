@@ -1,0 +1,560 @@
+
+
+================================================================
+== Synthesis Summary Report of 'hash_top'
+================================================================
++ General Information: 
+    * Date:           Thu Nov 26 18:25:42 2026
+    * Version:        2025.1.1 (Build 6214317 on Sep 11 2025)
+    * Project:        T_10
+    * Solution:       hls (Vivado IP Flow Target)
+    * Product family: zynquplus
+    * Target device:  xck26-sfvc784-2LV-c
+    
+
++ Performance & Resource Estimates: 
+    
+    PS: '+' for module; 'o' for loop; '*' for dataflow
+    +-------------------------------+------+------+---------+-----------+----------+---------+------+----------+------+----+-----------+-------------+-----+
+    |            Modules            | Issue|      |       Latency       | Iteration|         | Trip |          |      |    |           |             |     |
+    |            & Loops            | Type | Slack| (cycles)|    (ns)   |  Latency | Interval| Count| Pipelined| BRAM | DSP|     FF    |     LUT     | URAM|
+    +-------------------------------+------+------+---------+-----------+----------+---------+------+----------+------+----+-----------+-------------+-----+
+    |+ hash_top                     |     -|  1.86|      518|  5.180e+03|         -|      519|     -|        no|     -|   -|  3442 (1%)|  20073 (17%)|    -|
+    | + hash_top_Pipeline_fsm_loop  |     -|  2.23|      515|  5.150e+03|         -|      513|     -|    rewind|     -|   -|  3162 (1%)|  19128 (16%)|    -|
+    |  o fsm_loop                   |     -|  7.30|      513|  5.130e+03|         2|        1|   512|       yes|     -|   -|          -|            -|    -|
+    +-------------------------------+------+------+---------+-----------+----------+---------+------+----------+------+----+-----------+-------------+-----+
+
+
+================================================================
+== HW Interfaces
+================================================================
+* AXIS
++-----------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+| Interface | Direction | Register Mode | TDATA | TKEEP | TLAST | TREADY | TSTRB | TVALID |
++-----------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+| in_r      | in        | both          | 64    | 8     | 1     | 1      | 8     | 1      |
+| out_r     | out       | both          | 64    | 8     | 1     | 1      | 8     | 1      |
++-----------+-----------+---------------+-------+-------+-------+--------+-------+--------+
+
+* TOP LEVEL CONTROL
++-----------+--------------+----------+
+| Interface | Type         | Ports    |
++-----------+--------------+----------+
+| ap_clk    | clock        | ap_clk   |
+| ap_rst_n  | reset        | ap_rst_n |
+| ap_ctrl   | ap_ctrl_none |          |
++-----------+--------------+----------+
+
+
+================================================================
+== SW I/O Information
+================================================================
+* Top Function Arguments
++----------+-----------+---------------------------------------------------------+
+| Argument | Direction | Datatype                                                |
++----------+-----------+---------------------------------------------------------+
+| in       | in        | stream<hls::axis<ap_uint<64>, 0, 0, 0, '8', false>, 0>& |
+| out      | out       | stream<hls::axis<ap_uint<64>, 0, 0, 0, '8', false>, 0>& |
++----------+-----------+---------------------------------------------------------+
+
+* SW-to-HW Mapping
++----------+--------------+-----------+
+| Argument | HW Interface | HW Type   |
++----------+--------------+-----------+
+| in       | in_r         | interface |
+| out      | out_r        | interface |
++----------+--------------+-----------+
+
+
+================================================================
+== M_AXI Burst Information
+================================================================
+ Note: All burst requests might be further partitioned into multiple requests during RTL generation based on max_read_burst_length or max_write_burst_length settings.
+
+
+================================================================
+== Bind Op Report
+================================================================
++--------------------------------+-----+--------+-------------------+-----------+--------------------------+---------+
+| Name                           | DSP | Pragma | Variable          | Op        | Impl                     | Latency |
++--------------------------------+-----+--------+-------------------+-----------+--------------------------+---------+
+| + hash_top                     | 0   |        |                   |           |                          |         |
+|   sha_fu_300_p2                |     |        | sha               | setne     | auto                     | 0       |
+|   add_ln213_fu_306_p2          |     |        | add_ln213         | add       | fabric                   | 0       |
+|   select_ln213_fu_322_p3       |     |        | select_ln213      | select    | auto_sel                 | 0       |
+|   icmp_ln214_fu_334_p2         |     |        | icmp_ln214        | setgt     | auto                     | 0       |
+|   select_ln214_fu_340_p3       |     |        | select_ln214      | select    | auto_sel                 | 0       |
+|   select_ln215_fu_388_p3       |     |        | select_ln215      | select    | auto_sel                 | 0       |
+|   add_ln216_fu_348_p2          |     |        | add_ln216         | add       | fabric                   | 0       |
+|   select_ln223_fu_401_p3       |     |        | select_ln223      | select    | auto_sel                 | 0       |
+|   select_ln268_cast_fu_409_p3  |     |        | select_ln268_cast | select    | auto_sel                 | 0       |
+|   sub_i_fu_417_p2              |     |        | sub_i             | add       | fabric                   | 0       |
+|   cmp58_i_fu_424_p2            |     |        | cmp58_i           | seteq     | auto                     | 0       |
+|   shl_i_fu_441_p2              |     |        | shl_i             | shl       | auto_pipe                | 0       |
+|   sub60_i_fu_451_p2            |     |        | sub60_i           | add       | fabric                   | 0       |
+|   select_ln205_fu_458_p3       |     |        | select_ln205      | select    | auto_sel                 | 0       |
+|   xor_ln196_fu_466_p2          |     |        | xor_ln196         | xor       | auto                     | 0       |
+|   icmp_ln206_fu_364_p2         |     |        | icmp_ln206        | seteq     | auto                     | 0       |
+|   and_ln206_fu_471_p2          |     |        | and_ln206         | and       | auto                     | 0       |
+|   icmp_ln206_1_fu_370_p2       |     |        | icmp_ln206_1      | seteq     | auto                     | 0       |
+|   and_ln206_1_fu_475_p2        |     |        | and_ln206_1       | and       | auto                     | 0       |
+|   icmp_ln206_2_fu_376_p2       |     |        | icmp_ln206_2      | seteq     | auto                     | 0       |
+|   and_ln206_2_fu_479_p2        |     |        | and_ln206_2       | and       | auto                     | 0       |
+|   sparsemux_11_4_5_1_1_U51     |     |        | zext_ln           | sparsemux | onehotencoding_realdef   | 0       |
+|   icmp_ln206_3_fu_382_p2       |     |        | icmp_ln206_3      | seteq     | auto                     | 0       |
+|   or_ln206_fu_524_p2           |     |        | or_ln206          | or        | auto                     | 0       |
+|   or_ln206_1_fu_529_p2         |     |        | or_ln206_1        | or        | auto                     | 0       |
+|   or_ln206_2_fu_533_p2         |     |        | or_ln206_2        | or        | auto                     | 0       |
+|   or_ln206_3_fu_538_p2         |     |        | or_ln206_3        | or        | auto                     | 0       |
+|   empty_19_fu_544_p3           |     |        | empty_19          | select    | auto_sel                 | 0       |
+|   sub110_i_fu_562_p2           |     |        | sub110_i          | add       | fabric                   | 0       |
+|   sub203_i_fu_568_p2           |     |        | sub203_i          | add       | fabric                   | 0       |
+|   cmp206_i_fu_574_p2           |     |        | cmp206_i          | seteq     | auto                     | 0       |
+|   shl208_i_fu_581_p2           |     |        | shl208_i          | shl       | auto_pipe                | 0       |
+|   conv2_i_i_i_cast_fu_591_p2   |     |        | conv2_i_i_i_cast  | add       | fabric                   | 0       |
+|   sub179_i_cast_fu_598_p3      |     |        | sub179_i_cast     | select    | auto_sel                 | 0       |
+|   cmp111_i_fu_606_p2           |     |        | cmp111_i          | seteq     | auto                     | 0       |
+|   cmp111_i_1_fu_613_p2         |     |        | cmp111_i_1        | seteq     | auto                     | 0       |
+|   cmp111_i_2_fu_620_p2         |     |        | cmp111_i_2        | seteq     | auto                     | 0       |
+|   cmp111_i_3_fu_627_p2         |     |        | cmp111_i_3        | seteq     | auto                     | 0       |
+|   cmp111_i_4_fu_634_p2         |     |        | cmp111_i_4        | seteq     | auto                     | 0       |
+|   cmp111_i_5_fu_641_p2         |     |        | cmp111_i_5        | seteq     | auto                     | 0       |
+|   cmp111_i_6_fu_648_p2         |     |        | cmp111_i_6        | seteq     | auto                     | 0       |
+|   cmp111_i_7_fu_655_p2         |     |        | cmp111_i_7        | seteq     | auto                     | 0       |
+|   cmp111_i_8_fu_662_p2         |     |        | cmp111_i_8        | seteq     | auto                     | 0       |
+|   cmp111_i_9_fu_669_p2         |     |        | cmp111_i_9        | seteq     | auto                     | 0       |
+|   cmp111_i_10_fu_676_p2        |     |        | cmp111_i_10       | seteq     | auto                     | 0       |
+|   cmp111_i_11_fu_683_p2        |     |        | cmp111_i_11       | seteq     | auto                     | 0       |
+|   cmp111_i_12_fu_690_p2        |     |        | cmp111_i_12       | seteq     | auto                     | 0       |
+|   cmp111_i_13_fu_697_p2        |     |        | cmp111_i_13       | seteq     | auto                     | 0       |
+|   cmp111_i_14_fu_704_p2        |     |        | cmp111_i_14       | seteq     | auto                     | 0       |
+|   cmp111_i_15_fu_711_p2        |     |        | cmp111_i_15       | seteq     | auto                     | 0       |
+|   cmp111_i_16_fu_718_p2        |     |        | cmp111_i_16       | seteq     | auto                     | 0       |
+|   cmp111_i_17_fu_725_p2        |     |        | cmp111_i_17       | seteq     | auto                     | 0       |
+|  + hash_top_Pipeline_fsm_loop  | 0   |        |                   |           |                          |         |
+|    icmp_ln196_fu_1290_p2       |     |        | icmp_ln196        | setne     | auto                     | 0       |
+|    icmp_ln270_fu_1505_p2       |     |        | icmp_ln270        | seteq     | auto                     | 0       |
+|    icmp_ln496_fu_1523_p2       |     |        | icmp_ln496        | seteq     | auto                     | 0       |
+|    icmp_ln496_1_fu_1529_p2     |     |        | icmp_ln496_1      | seteq     | auto                     | 0       |
+|    or_ln496_fu_1535_p2         |     |        | or_ln496          | or        | auto                     | 0       |
+|    icmp_ln294_fu_1544_p2       |     |        | icmp_ln294        | setlt     | auto                     | 0       |
+|    icmp_ln294_1_fu_1549_p2     |     |        | icmp_ln294_1      | setlt     | auto                     | 0       |
+|    need_fu_1554_p2             |     |        | need              | and       | auto                     | 0       |
+|    icmp_ln295_fu_1560_p2       |     |        | icmp_ln295        | setlt     | auto                     | 0       |
+|    drain_fu_1565_p2            |     |        | drain             | xor       | auto                     | 0       |
+|    or_ln296_fu_1571_p2         |     |        | or_ln296          | or        | auto                     | 0       |
+|    rd_en_fu_1577_p2            |     |        | rd_en             | or        | auto                     | 0       |
+|    bt_1_fu_1612_p2             |     |        | bt_1              | add       | fabric                   | 0       |
+|    icmp_ln312_fu_1628_p2       |     |        | icmp_ln312        | setne     | auto                     | 0       |
+|    or_ln312_fu_1633_p2         |     |        | or_ln312          | or        | auto                     | 0       |
+|    pt_6_fu_1648_p2             |     |        | pt_6              | add       | fabric                   | 0       |
+|    dw_fu_1654_p2               |     |        | dw                | and       | auto                     | 0       |
+|    pt_3_fu_1670_p3             |     |        | pt_3              | select    | auto_sel                 | 0       |
+|    dw_2_fu_1679_p3             |     |        | dw_2              | select    | auto_sel                 | 0       |
+|    w_4_fu_1817_p2              |     |        | w_4               | add       | fabric                   | 0       |
+|    b_29_fu_1824_p2             |     |        | b_29              | add       | fabric                   | 0       |
+|    icmp_ln331_fu_1851_p2       |     |        | icmp_ln331        | seteq     | auto                     | 0       |
+|    msg_done_fu_1856_p2         |     |        | msg_done          | or        | auto                     | 0       |
+|    icmp_ln332_fu_1862_p2       |     |        | icmp_ln332        | seteq     | auto                     | 0       |
+|    blk_ready_fu_1867_p2        |     |        | blk_ready         | or        | auto                     | 0       |
+|    icmp_ln346_fu_1873_p2       |     |        | icmp_ln346        | setlt     | auto                     | 0       |
+|    fin_fu_1878_p2              |     |        | fin               | and       | auto                     | 0       |
+|    padw_fu_2459_p2             |     |        | padw              | shl       | auto_pipe                | 0       |
+|    icmp_ln359_fu_1898_p2       |     |        | icmp_ln359        | setgt     | auto                     | 0       |
+|    v_1_fu_2464_p3              |     |        | v_1               | select    | auto_sel                 | 0       |
+|    icmp_ln360_fu_1904_p2       |     |        | icmp_ln360        | seteq     | auto                     | 0       |
+|    and_ln360_fu_2471_p2        |     |        | and_ln360         | and       | auto                     | 0       |
+|    select_ln360_fu_2475_p3     |     |        | select_ln360      | select    | auto_sel                 | 0       |
+|    v_2_fu_2487_p2              |     |        | v_2               | xor       | auto                     | 0       |
+|    and_ln361_fu_2493_p2        |     |        | and_ln361         | and       | auto                     | 0       |
+|    and_ln361_1_fu_2497_p2      |     |        | and_ln361_1       | and       | auto                     | 0       |
+|    xor_ln361_fu_2510_p2        |     |        | xor_ln361         | xor       | auto                     | 0       |
+|    v_4_fu_2528_p3              |     |        | v_4               | select    | auto_sel                 | 0       |
+|    icmp_ln359_1_fu_1920_p2     |     |        | icmp_ln359_1      | setgt     | auto                     | 0       |
+|    v_6_fu_2536_p3              |     |        | v_6               | select    | auto_sel                 | 0       |
+|    icmp_ln360_1_fu_1926_p2     |     |        | icmp_ln360_1      | seteq     | auto                     | 0       |
+|    and_ln360_1_fu_2543_p2      |     |        | and_ln360_1       | and       | auto                     | 0       |
+|    select_ln360_1_fu_2547_p3   |     |        | select_ln360_1    | select    | auto_sel                 | 0       |
+|    v_7_fu_2559_p2              |     |        | v_7               | xor       | auto                     | 0       |
+|    and_ln361_2_fu_2565_p2      |     |        | and_ln361_2       | and       | auto                     | 0       |
+|    xor_ln361_1_fu_2578_p2      |     |        | xor_ln361_1       | xor       | auto                     | 0       |
+|    v_9_fu_2596_p3              |     |        | v_9               | select    | auto_sel                 | 0       |
+|    icmp_ln359_2_fu_1932_p2     |     |        | icmp_ln359_2      | setgt     | auto                     | 0       |
+|    v_11_fu_2604_p3             |     |        | v_11              | select    | auto_sel                 | 0       |
+|    icmp_ln360_2_fu_1938_p2     |     |        | icmp_ln360_2      | seteq     | auto                     | 0       |
+|    and_ln360_2_fu_2611_p2      |     |        | and_ln360_2       | and       | auto                     | 0       |
+|    select_ln360_2_fu_2615_p3   |     |        | select_ln360_2    | select    | auto_sel                 | 0       |
+|    v_12_fu_2627_p2             |     |        | v_12              | xor       | auto                     | 0       |
+|    and_ln361_3_fu_2633_p2      |     |        | and_ln361_3       | and       | auto                     | 0       |
+|    xor_ln361_2_fu_2646_p2      |     |        | xor_ln361_2       | xor       | auto                     | 0       |
+|    v_14_fu_2664_p3             |     |        | v_14              | select    | auto_sel                 | 0       |
+|    icmp_ln359_3_fu_1954_p2     |     |        | icmp_ln359_3      | setgt     | auto                     | 0       |
+|    v_16_fu_2672_p3             |     |        | v_16              | select    | auto_sel                 | 0       |
+|    icmp_ln360_3_fu_1960_p2     |     |        | icmp_ln360_3      | seteq     | auto                     | 0       |
+|    and_ln360_3_fu_2679_p2      |     |        | and_ln360_3       | and       | auto                     | 0       |
+|    select_ln360_3_fu_2683_p3   |     |        | select_ln360_3    | select    | auto_sel                 | 0       |
+|    v_17_fu_2695_p2             |     |        | v_17              | xor       | auto                     | 0       |
+|    and_ln361_4_fu_2701_p2      |     |        | and_ln361_4       | and       | auto                     | 0       |
+|    xor_ln361_3_fu_2714_p2      |     |        | xor_ln361_3       | xor       | auto                     | 0       |
+|    v_19_fu_2732_p3             |     |        | v_19              | select    | auto_sel                 | 0       |
+|    icmp_ln359_4_fu_1966_p2     |     |        | icmp_ln359_4      | setgt     | auto                     | 0       |
+|    v_21_fu_2740_p3             |     |        | v_21              | select    | auto_sel                 | 0       |
+|    icmp_ln360_4_fu_1972_p2     |     |        | icmp_ln360_4      | seteq     | auto                     | 0       |
+|    and_ln360_4_fu_2747_p2      |     |        | and_ln360_4       | and       | auto                     | 0       |
+|    select_ln360_4_fu_2751_p3   |     |        | select_ln360_4    | select    | auto_sel                 | 0       |
+|    v_22_fu_2763_p2             |     |        | v_22              | xor       | auto                     | 0       |
+|    and_ln361_5_fu_2769_p2      |     |        | and_ln361_5       | and       | auto                     | 0       |
+|    xor_ln361_4_fu_2782_p2      |     |        | xor_ln361_4       | xor       | auto                     | 0       |
+|    v_24_fu_2800_p3             |     |        | v_24              | select    | auto_sel                 | 0       |
+|    icmp_ln359_5_fu_1978_p2     |     |        | icmp_ln359_5      | setgt     | auto                     | 0       |
+|    v_26_fu_2808_p3             |     |        | v_26              | select    | auto_sel                 | 0       |
+|    icmp_ln360_5_fu_1984_p2     |     |        | icmp_ln360_5      | seteq     | auto                     | 0       |
+|    and_ln360_5_fu_2815_p2      |     |        | and_ln360_5       | and       | auto                     | 0       |
+|    select_ln360_5_fu_2819_p3   |     |        | select_ln360_5    | select    | auto_sel                 | 0       |
+|    v_27_fu_2831_p2             |     |        | v_27              | xor       | auto                     | 0       |
+|    and_ln361_6_fu_2837_p2      |     |        | and_ln361_6       | and       | auto                     | 0       |
+|    xor_ln361_5_fu_2850_p2      |     |        | xor_ln361_5       | xor       | auto                     | 0       |
+|    v_29_fu_2868_p3             |     |        | v_29              | select    | auto_sel                 | 0       |
+|    icmp_ln359_6_fu_1990_p2     |     |        | icmp_ln359_6      | setgt     | auto                     | 0       |
+|    v_31_fu_2876_p3             |     |        | v_31              | select    | auto_sel                 | 0       |
+|    icmp_ln360_6_fu_1996_p2     |     |        | icmp_ln360_6      | seteq     | auto                     | 0       |
+|    and_ln360_6_fu_2883_p2      |     |        | and_ln360_6       | and       | auto                     | 0       |
+|    select_ln360_6_fu_2887_p3   |     |        | select_ln360_6    | select    | auto_sel                 | 0       |
+|    v_32_fu_2899_p2             |     |        | v_32              | xor       | auto                     | 0       |
+|    and_ln361_7_fu_2905_p2      |     |        | and_ln361_7       | and       | auto                     | 0       |
+|    xor_ln361_6_fu_2918_p2      |     |        | xor_ln361_6       | xor       | auto                     | 0       |
+|    v_34_fu_2936_p3             |     |        | v_34              | select    | auto_sel                 | 0       |
+|    icmp_ln359_7_fu_2012_p2     |     |        | icmp_ln359_7      | setgt     | auto                     | 0       |
+|    v_36_fu_2944_p3             |     |        | v_36              | select    | auto_sel                 | 0       |
+|    icmp_ln360_7_fu_2018_p2     |     |        | icmp_ln360_7      | seteq     | auto                     | 0       |
+|    and_ln360_7_fu_2951_p2      |     |        | and_ln360_7       | and       | auto                     | 0       |
+|    select_ln360_7_fu_2955_p3   |     |        | select_ln360_7    | select    | auto_sel                 | 0       |
+|    v_37_fu_2967_p2             |     |        | v_37              | xor       | auto                     | 0       |
+|    and_ln361_8_fu_2973_p2      |     |        | and_ln361_8       | and       | auto                     | 0       |
+|    xor_ln361_7_fu_2986_p2      |     |        | xor_ln361_7       | xor       | auto                     | 0       |
+|    v_39_fu_3004_p3             |     |        | v_39              | select    | auto_sel                 | 0       |
+|    icmp_ln359_8_fu_2024_p2     |     |        | icmp_ln359_8      | setgt     | auto                     | 0       |
+|    v_41_fu_3012_p3             |     |        | v_41              | select    | auto_sel                 | 0       |
+|    icmp_ln360_8_fu_2030_p2     |     |        | icmp_ln360_8      | seteq     | auto                     | 0       |
+|    and_ln360_8_fu_3019_p2      |     |        | and_ln360_8       | and       | auto                     | 0       |
+|    select_ln360_8_fu_3023_p3   |     |        | select_ln360_8    | select    | auto_sel                 | 0       |
+|    v_42_fu_3035_p2             |     |        | v_42              | xor       | auto                     | 0       |
+|    and_ln361_9_fu_3041_p2      |     |        | and_ln361_9       | and       | auto                     | 0       |
+|    xor_ln361_8_fu_3054_p2      |     |        | xor_ln361_8       | xor       | auto                     | 0       |
+|    v_44_fu_3072_p3             |     |        | v_44              | select    | auto_sel                 | 0       |
+|    icmp_ln359_9_fu_2036_p2     |     |        | icmp_ln359_9      | setgt     | auto                     | 0       |
+|    v_46_fu_3080_p3             |     |        | v_46              | select    | auto_sel                 | 0       |
+|    icmp_ln360_9_fu_2042_p2     |     |        | icmp_ln360_9      | seteq     | auto                     | 0       |
+|    and_ln360_9_fu_3087_p2      |     |        | and_ln360_9       | and       | auto                     | 0       |
+|    select_ln360_9_fu_3091_p3   |     |        | select_ln360_9    | select    | auto_sel                 | 0       |
+|    v_47_fu_3103_p2             |     |        | v_47              | xor       | auto                     | 0       |
+|    and_ln361_10_fu_3109_p2     |     |        | and_ln361_10      | and       | auto                     | 0       |
+|    xor_ln361_9_fu_3122_p2      |     |        | xor_ln361_9       | xor       | auto                     | 0       |
+|    v_49_fu_3140_p3             |     |        | v_49              | select    | auto_sel                 | 0       |
+|    icmp_ln359_10_fu_2048_p2    |     |        | icmp_ln359_10     | setgt     | auto                     | 0       |
+|    v_51_fu_3148_p3             |     |        | v_51              | select    | auto_sel                 | 0       |
+|    icmp_ln360_10_fu_2054_p2    |     |        | icmp_ln360_10     | seteq     | auto                     | 0       |
+|    and_ln360_10_fu_3155_p2     |     |        | and_ln360_10      | and       | auto                     | 0       |
+|    select_ln360_10_fu_3159_p3  |     |        | select_ln360_10   | select    | auto_sel                 | 0       |
+|    v_52_fu_3171_p2             |     |        | v_52              | xor       | auto                     | 0       |
+|    and_ln361_11_fu_3177_p2     |     |        | and_ln361_11      | and       | auto                     | 0       |
+|    xor_ln361_10_fu_3190_p2     |     |        | xor_ln361_10      | xor       | auto                     | 0       |
+|    v_54_fu_3208_p3             |     |        | v_54              | select    | auto_sel                 | 0       |
+|    icmp_ln359_11_fu_2060_p2    |     |        | icmp_ln359_11     | setgt     | auto                     | 0       |
+|    v_56_fu_3216_p3             |     |        | v_56              | select    | auto_sel                 | 0       |
+|    icmp_ln360_11_fu_2066_p2    |     |        | icmp_ln360_11     | seteq     | auto                     | 0       |
+|    and_ln360_11_fu_3223_p2     |     |        | and_ln360_11      | and       | auto                     | 0       |
+|    select_ln360_11_fu_3227_p3  |     |        | select_ln360_11   | select    | auto_sel                 | 0       |
+|    v_57_fu_3239_p2             |     |        | v_57              | xor       | auto                     | 0       |
+|    and_ln361_12_fu_3245_p2     |     |        | and_ln361_12      | and       | auto                     | 0       |
+|    xor_ln361_11_fu_3258_p2     |     |        | xor_ln361_11      | xor       | auto                     | 0       |
+|    v_59_fu_3276_p3             |     |        | v_59              | select    | auto_sel                 | 0       |
+|    icmp_ln359_12_fu_2072_p2    |     |        | icmp_ln359_12     | setgt     | auto                     | 0       |
+|    v_61_fu_3284_p3             |     |        | v_61              | select    | auto_sel                 | 0       |
+|    icmp_ln360_12_fu_2078_p2    |     |        | icmp_ln360_12     | seteq     | auto                     | 0       |
+|    and_ln360_12_fu_3291_p2     |     |        | and_ln360_12      | and       | auto                     | 0       |
+|    select_ln360_12_fu_3295_p3  |     |        | select_ln360_12   | select    | auto_sel                 | 0       |
+|    v_62_fu_3307_p2             |     |        | v_62              | xor       | auto                     | 0       |
+|    and_ln361_13_fu_3313_p2     |     |        | and_ln361_13      | and       | auto                     | 0       |
+|    xor_ln361_12_fu_3326_p2     |     |        | xor_ln361_12      | xor       | auto                     | 0       |
+|    v_64_fu_3344_p3             |     |        | v_64              | select    | auto_sel                 | 0       |
+|    icmp_ln359_13_fu_2084_p2    |     |        | icmp_ln359_13     | setgt     | auto                     | 0       |
+|    v_66_fu_3352_p3             |     |        | v_66              | select    | auto_sel                 | 0       |
+|    icmp_ln360_13_fu_2090_p2    |     |        | icmp_ln360_13     | seteq     | auto                     | 0       |
+|    and_ln360_13_fu_3359_p2     |     |        | and_ln360_13      | and       | auto                     | 0       |
+|    select_ln360_13_fu_3363_p3  |     |        | select_ln360_13   | select    | auto_sel                 | 0       |
+|    v_67_fu_3375_p2             |     |        | v_67              | xor       | auto                     | 0       |
+|    and_ln361_14_fu_3381_p2     |     |        | and_ln361_14      | and       | auto                     | 0       |
+|    xor_ln361_13_fu_3394_p2     |     |        | xor_ln361_13      | xor       | auto                     | 0       |
+|    v_69_fu_3412_p3             |     |        | v_69              | select    | auto_sel                 | 0       |
+|    icmp_ln359_14_fu_2096_p2    |     |        | icmp_ln359_14     | setgt     | auto                     | 0       |
+|    v_71_fu_3420_p3             |     |        | v_71              | select    | auto_sel                 | 0       |
+|    icmp_ln360_14_fu_2102_p2    |     |        | icmp_ln360_14     | seteq     | auto                     | 0       |
+|    and_ln360_14_fu_3427_p2     |     |        | and_ln360_14      | and       | auto                     | 0       |
+|    select_ln360_14_fu_3431_p3  |     |        | select_ln360_14   | select    | auto_sel                 | 0       |
+|    v_72_fu_3443_p2             |     |        | v_72              | xor       | auto                     | 0       |
+|    and_ln361_15_fu_3449_p2     |     |        | and_ln361_15      | and       | auto                     | 0       |
+|    xor_ln361_14_fu_3462_p2     |     |        | xor_ln361_14      | xor       | auto                     | 0       |
+|    v_74_fu_3480_p3             |     |        | v_74              | select    | auto_sel                 | 0       |
+|    icmp_ln359_15_fu_2118_p2    |     |        | icmp_ln359_15     | setgt     | auto                     | 0       |
+|    v_76_fu_3488_p3             |     |        | v_76              | select    | auto_sel                 | 0       |
+|    icmp_ln360_15_fu_2124_p2    |     |        | icmp_ln360_15     | seteq     | auto                     | 0       |
+|    and_ln360_15_fu_3495_p2     |     |        | and_ln360_15      | and       | auto                     | 0       |
+|    select_ln360_15_fu_3499_p3  |     |        | select_ln360_15   | select    | auto_sel                 | 0       |
+|    v_77_fu_3511_p2             |     |        | v_77              | xor       | auto                     | 0       |
+|    and_ln361_16_fu_3517_p2     |     |        | and_ln361_16      | and       | auto                     | 0       |
+|    xor_ln361_15_fu_3530_p2     |     |        | xor_ln361_15      | xor       | auto                     | 0       |
+|    v_79_fu_3548_p3             |     |        | v_79              | select    | auto_sel                 | 0       |
+|    icmp_ln359_16_fu_2130_p2    |     |        | icmp_ln359_16     | setgt     | auto                     | 0       |
+|    v_81_fu_3556_p3             |     |        | v_81              | select    | auto_sel                 | 0       |
+|    icmp_ln360_16_fu_2136_p2    |     |        | icmp_ln360_16     | seteq     | auto                     | 0       |
+|    and_ln360_16_fu_3563_p2     |     |        | and_ln360_16      | and       | auto                     | 0       |
+|    select_ln360_16_fu_3567_p3  |     |        | select_ln360_16   | select    | auto_sel                 | 0       |
+|    v_82_fu_3579_p2             |     |        | v_82              | xor       | auto                     | 0       |
+|    and_ln361_17_fu_3585_p2     |     |        | and_ln361_17      | and       | auto                     | 0       |
+|    xor_ln361_16_fu_3598_p2     |     |        | xor_ln361_16      | xor       | auto                     | 0       |
+|    v_84_fu_3616_p3             |     |        | v_84              | select    | auto_sel                 | 0       |
+|    icmp_ln359_17_fu_2142_p2    |     |        | icmp_ln359_17     | setgt     | auto                     | 0       |
+|    v_86_fu_3624_p3             |     |        | v_86              | select    | auto_sel                 | 0       |
+|    icmp_ln360_17_fu_2148_p2    |     |        | icmp_ln360_17     | seteq     | auto                     | 0       |
+|    and_ln360_17_fu_3631_p2     |     |        | and_ln360_17      | and       | auto                     | 0       |
+|    select_ln360_17_fu_3635_p3  |     |        | select_ln360_17   | select    | auto_sel                 | 0       |
+|    v_87_fu_3647_p2             |     |        | v_87              | xor       | auto                     | 0       |
+|    and_ln361_18_fu_3653_p2     |     |        | and_ln361_18      | and       | auto                     | 0       |
+|    xor_ln361_17_fu_3666_p2     |     |        | xor_ln361_17      | xor       | auto                     | 0       |
+|    v_89_fu_3684_p3             |     |        | v_89              | select    | auto_sel                 | 0       |
+|    o_3_fu_2171_p2              |     |        | o_3               | add       | fabric                   | 0       |
+|    icmp_ln460_fu_2177_p2       |     |        | icmp_ln460        | seteq     | auto                     | 0       |
+|    r_fu_2183_p3                |     |        | r                 | select    | auto_sel                 | 0       |
+|    phase_4_fu_2191_p3          |     |        | phase_4           | select    | auto_sel                 | 0       |
+|    xor_ln460_fu_2200_p2        |     |        | xor_ln460         | xor       | auto                     | 0       |
+|    sqz_perm_2_fu_2206_p2       |     |        | sqz_perm_2        | or        | auto                     | 0       |
+|    icmp_ln443_fu_2227_p2       |     |        | icmp_ln443        | setlt     | auto                     | 0       |
+|    icmp_ln451_fu_2232_p2       |     |        | icmp_ln451        | setlt     | auto                     | 0       |
+|    xor_ln451_fu_2237_p2        |     |        | xor_ln451         | xor       | auto                     | 0       |
+|    phase_5_fu_2243_p3          |     |        | phase_5           | select    | auto_sel                 | 0       |
+|    select_ln443_fu_2252_p3     |     |        | select_ln443      | select    | auto_sel                 | 0       |
+|    sparsemux_17_3_64_1_1_U1    |     |        | ob_data_1         | sparsemux | compactencoding_dontcare | 0       |
+|    icmp_ln446_fu_2270_p2       |     |        | icmp_ln446        | setne     | auto                     | 0       |
+|    or_ln446_fu_3732_p2         |     |        | or_ln446          | or        | auto                     | 0       |
+|    ob_keep_fu_3736_p3          |     |        | ob_keep           | select    | auto_sel                 | 0       |
+|    xor_ln125_fu_3765_p2        |     |        | xor_ln125         | xor       | auto                     | 0       |
+|    xor_ln125_1_fu_3771_p2      |     |        | xor_ln125_1       | xor       | auto                     | 0       |
+|    xor_ln125_2_fu_3777_p2      |     |        | xor_ln125_2       | xor       | auto                     | 0       |
+|    xor_ln125_3_fu_3783_p2      |     |        | xor_ln125_3       | xor       | auto                     | 0       |
+|    xor_ln125_4_fu_3789_p2      |     |        | xor_ln125_4       | xor       | auto                     | 0       |
+|    xor_ln125_5_fu_3795_p2      |     |        | xor_ln125_5       | xor       | auto                     | 0       |
+|    xor_ln125_6_fu_3801_p2      |     |        | xor_ln125_6       | xor       | auto                     | 0       |
+|    xor_ln125_7_fu_3807_p2      |     |        | xor_ln125_7       | xor       | auto                     | 0       |
+|    xor_ln125_8_fu_3813_p2      |     |        | xor_ln125_8       | xor       | auto                     | 0       |
+|    xor_ln125_9_fu_3819_p2      |     |        | xor_ln125_9       | xor       | auto                     | 0       |
+|    xor_ln125_10_fu_3825_p2     |     |        | xor_ln125_10      | xor       | auto                     | 0       |
+|    xor_ln125_11_fu_3831_p2     |     |        | xor_ln125_11      | xor       | auto                     | 0       |
+|    xor_ln125_12_fu_3837_p2     |     |        | xor_ln125_12      | xor       | auto                     | 0       |
+|    xor_ln125_13_fu_3843_p2     |     |        | xor_ln125_13      | xor       | auto                     | 0       |
+|    xor_ln125_14_fu_3849_p2     |     |        | xor_ln125_14      | xor       | auto                     | 0       |
+|    xor_ln125_15_fu_3855_p2     |     |        | xor_ln125_15      | xor       | auto                     | 0       |
+|    xor_ln125_16_fu_3861_p2     |     |        | xor_ln125_16      | xor       | auto                     | 0       |
+|    xor_ln125_17_fu_3867_p2     |     |        | xor_ln125_17      | xor       | auto                     | 0       |
+|    xor_ln125_18_fu_3873_p2     |     |        | xor_ln125_18      | xor       | auto                     | 0       |
+|    xor_ln125_19_fu_3879_p2     |     |        | xor_ln125_19      | xor       | auto                     | 0       |
+|    xor_ln128_fu_3905_p2        |     |        | xor_ln128         | xor       | auto                     | 0       |
+|    xor_ln128_1_fu_3931_p2      |     |        | xor_ln128_1       | xor       | auto                     | 0       |
+|    xor_ln128_2_fu_3957_p2      |     |        | xor_ln128_2       | xor       | auto                     | 0       |
+|    xor_ln128_3_fu_3983_p2      |     |        | xor_ln128_3       | xor       | auto                     | 0       |
+|    xor_ln128_4_fu_4009_p2      |     |        | xor_ln128_4       | xor       | auto                     | 0       |
+|    xor_ln133_fu_4015_p2        |     |        | xor_ln133         | xor       | auto                     | 0       |
+|    xor_ln133_1_fu_4041_p2      |     |        | xor_ln133_1       | xor       | auto                     | 0       |
+|    xor_ln133_2_fu_4069_p2      |     |        | xor_ln133_2       | xor       | auto                     | 0       |
+|    xor_ln133_3_fu_4097_p2      |     |        | xor_ln133_3       | xor       | auto                     | 0       |
+|    xor_ln133_4_fu_4125_p2      |     |        | xor_ln133_4       | xor       | auto                     | 0       |
+|    xor_ln133_5_fu_4153_p2      |     |        | xor_ln133_5       | xor       | auto                     | 0       |
+|    xor_ln133_6_fu_4181_p2      |     |        | xor_ln133_6       | xor       | auto                     | 0       |
+|    xor_ln133_7_fu_4209_p2      |     |        | xor_ln133_7       | xor       | auto                     | 0       |
+|    xor_ln133_8_fu_4237_p2      |     |        | xor_ln133_8       | xor       | auto                     | 0       |
+|    xor_ln133_9_fu_4265_p2      |     |        | xor_ln133_9       | xor       | auto                     | 0       |
+|    xor_ln133_10_fu_4293_p2     |     |        | xor_ln133_10      | xor       | auto                     | 0       |
+|    xor_ln133_11_fu_4321_p2     |     |        | xor_ln133_11      | xor       | auto                     | 0       |
+|    xor_ln133_12_fu_4349_p2     |     |        | xor_ln133_12      | xor       | auto                     | 0       |
+|    xor_ln133_13_fu_4377_p2     |     |        | xor_ln133_13      | xor       | auto                     | 0       |
+|    xor_ln133_14_fu_4405_p2     |     |        | xor_ln133_14      | xor       | auto                     | 0       |
+|    xor_ln133_15_fu_4433_p2     |     |        | xor_ln133_15      | xor       | auto                     | 0       |
+|    xor_ln133_16_fu_4461_p2     |     |        | xor_ln133_16      | xor       | auto                     | 0       |
+|    xor_ln133_17_fu_4489_p2     |     |        | xor_ln133_17      | xor       | auto                     | 0       |
+|    xor_ln133_18_fu_4517_p2     |     |        | xor_ln133_18      | xor       | auto                     | 0       |
+|    xor_ln133_19_fu_4545_p2     |     |        | xor_ln133_19      | xor       | auto                     | 0       |
+|    xor_ln133_20_fu_4573_p2     |     |        | xor_ln133_20      | xor       | auto                     | 0       |
+|    xor_ln133_21_fu_4601_p2     |     |        | xor_ln133_21      | xor       | auto                     | 0       |
+|    xor_ln133_22_fu_4629_p2     |     |        | xor_ln133_22      | xor       | auto                     | 0       |
+|    xor_ln133_23_fu_4657_p2     |     |        | xor_ln133_23      | xor       | auto                     | 0       |
+|    icmp_ln143_fu_2280_p2       |     |        | icmp_ln143        | setlt     | auto                     | 0       |
+|    zext_ln143_cast_fu_4691_p26 |     |        | select_ln143      | select    | auto_sel                 | 0       |
+|    sparsemux_25_4_8_1_1_U2     |     |        | zext_ln143_cast   | sparsemux | compactencoding_dontcare | 0       |
+|    x4_fu_4751_p2               |     |        | x4                | xor       | auto                     | 0       |
+|    xor_ln145_fu_4757_p2        |     |        | xor_ln145         | xor       | auto                     | 0       |
+|    x2_fu_4763_p2               |     |        | x2                | xor       | auto                     | 0       |
+|    b_31_fu_4769_p3             |     |        | b_31              | select    | auto_sel                 | 0       |
+|    b_34_fu_4776_p3             |     |        | b_34              | select    | auto_sel                 | 0       |
+|    b_33_fu_4783_p3             |     |        | b_33              | select    | auto_sel                 | 0       |
+|    b_32_fu_4790_p3             |     |        | b_32              | select    | auto_sel                 | 0       |
+|    xor27_i_i_pn_fu_4797_p3     |     |        | xor27_i_i_pn      | select    | auto_sel                 | 0       |
+|    b_39_fu_4804_p2             |     |        | b_39              | xor       | auto                     | 0       |
+|    xor_ln154_fu_4810_p2        |     |        | xor_ln154         | xor       | auto                     | 0       |
+|    and_ln154_fu_4816_p2        |     |        | and_ln154         | and       | auto                     | 0       |
+|    y_36_fu_4822_p2             |     |        | y_36              | xor       | auto                     | 0       |
+|    xor_ln154_2_fu_4828_p2      |     |        | xor_ln154_2       | xor       | auto                     | 0       |
+|    and_ln154_1_fu_4834_p2      |     |        | and_ln154_1       | and       | auto                     | 0       |
+|    y_37_fu_4840_p2             |     |        | y_37              | xor       | auto                     | 0       |
+|    xor_ln154_4_fu_4846_p2      |     |        | xor_ln154_4       | xor       | auto                     | 0       |
+|    and_ln154_2_fu_4852_p2      |     |        | and_ln154_2       | and       | auto                     | 0       |
+|    y_38_fu_4858_p2             |     |        | y_38              | xor       | auto                     | 0       |
+|    xor_ln154_6_fu_4864_p2      |     |        | xor_ln154_6       | xor       | auto                     | 0       |
+|    and_ln154_3_fu_4870_p2      |     |        | and_ln154_3       | and       | auto                     | 0       |
+|    y_39_fu_4876_p2             |     |        | y_39              | xor       | auto                     | 0       |
+|    xor_ln154_8_fu_4882_p2      |     |        | xor_ln154_8       | xor       | auto                     | 0       |
+|    and_ln154_4_fu_4888_p2      |     |        | and_ln154_4       | and       | auto                     | 0       |
+|    y_40_fu_4894_p2             |     |        | y_40              | xor       | auto                     | 0       |
+|    xor_ln154_10_fu_4900_p2     |     |        | xor_ln154_10      | xor       | auto                     | 0       |
+|    and_ln154_5_fu_4906_p2      |     |        | and_ln154_5       | and       | auto                     | 0       |
+|    y_41_fu_4912_p2             |     |        | y_41              | xor       | auto                     | 0       |
+|    xor_ln154_12_fu_4918_p2     |     |        | xor_ln154_12      | xor       | auto                     | 0       |
+|    and_ln154_6_fu_4924_p2      |     |        | and_ln154_6       | and       | auto                     | 0       |
+|    y_42_fu_4930_p2             |     |        | y_42              | xor       | auto                     | 0       |
+|    xor_ln154_14_fu_4936_p2     |     |        | xor_ln154_14      | xor       | auto                     | 0       |
+|    and_ln154_7_fu_4942_p2      |     |        | and_ln154_7       | and       | auto                     | 0       |
+|    y_43_fu_4948_p2             |     |        | y_43              | xor       | auto                     | 0       |
+|    xor_ln154_16_fu_4954_p2     |     |        | xor_ln154_16      | xor       | auto                     | 0       |
+|    and_ln154_8_fu_4960_p2      |     |        | and_ln154_8       | and       | auto                     | 0       |
+|    y_44_fu_4966_p2             |     |        | y_44              | xor       | auto                     | 0       |
+|    xor_ln154_18_fu_4972_p2     |     |        | xor_ln154_18      | xor       | auto                     | 0       |
+|    and_ln154_9_fu_4978_p2      |     |        | and_ln154_9       | and       | auto                     | 0       |
+|    y_45_fu_4984_p2             |     |        | y_45              | xor       | auto                     | 0       |
+|    xor_ln154_20_fu_4990_p2     |     |        | xor_ln154_20      | xor       | auto                     | 0       |
+|    and_ln154_10_fu_4996_p2     |     |        | and_ln154_10      | and       | auto                     | 0       |
+|    y_46_fu_5002_p2             |     |        | y_46              | xor       | auto                     | 0       |
+|    xor_ln154_22_fu_5008_p2     |     |        | xor_ln154_22      | xor       | auto                     | 0       |
+|    and_ln154_11_fu_5014_p2     |     |        | and_ln154_11      | and       | auto                     | 0       |
+|    y_47_fu_5020_p2             |     |        | y_47              | xor       | auto                     | 0       |
+|    xor_ln154_24_fu_5026_p2     |     |        | xor_ln154_24      | xor       | auto                     | 0       |
+|    and_ln154_12_fu_5032_p2     |     |        | and_ln154_12      | and       | auto                     | 0       |
+|    y_48_fu_5038_p2             |     |        | y_48              | xor       | auto                     | 0       |
+|    xor_ln154_26_fu_5044_p2     |     |        | xor_ln154_26      | xor       | auto                     | 0       |
+|    and_ln154_13_fu_5050_p2     |     |        | and_ln154_13      | and       | auto                     | 0       |
+|    y_49_fu_5056_p2             |     |        | y_49              | xor       | auto                     | 0       |
+|    xor_ln154_28_fu_5062_p2     |     |        | xor_ln154_28      | xor       | auto                     | 0       |
+|    and_ln154_14_fu_5068_p2     |     |        | and_ln154_14      | and       | auto                     | 0       |
+|    y_50_fu_5074_p2             |     |        | y_50              | xor       | auto                     | 0       |
+|    xor_ln154_30_fu_5080_p2     |     |        | xor_ln154_30      | xor       | auto                     | 0       |
+|    and_ln154_15_fu_5086_p2     |     |        | and_ln154_15      | and       | auto                     | 0       |
+|    y_51_fu_5092_p2             |     |        | y_51              | xor       | auto                     | 0       |
+|    xor_ln154_32_fu_5098_p2     |     |        | xor_ln154_32      | xor       | auto                     | 0       |
+|    and_ln154_16_fu_5104_p2     |     |        | and_ln154_16      | and       | auto                     | 0       |
+|    y_52_fu_5110_p2             |     |        | y_52              | xor       | auto                     | 0       |
+|    xor_ln154_34_fu_5116_p2     |     |        | xor_ln154_34      | xor       | auto                     | 0       |
+|    and_ln154_17_fu_5122_p2     |     |        | and_ln154_17      | and       | auto                     | 0       |
+|    y_53_fu_5128_p2             |     |        | y_53              | xor       | auto                     | 0       |
+|    xor_ln154_36_fu_5134_p2     |     |        | xor_ln154_36      | xor       | auto                     | 0       |
+|    and_ln154_18_fu_5140_p2     |     |        | and_ln154_18      | and       | auto                     | 0       |
+|    y_54_fu_5146_p2             |     |        | y_54              | xor       | auto                     | 0       |
+|    xor_ln154_38_fu_5152_p2     |     |        | xor_ln154_38      | xor       | auto                     | 0       |
+|    and_ln154_19_fu_5158_p2     |     |        | and_ln154_19      | and       | auto                     | 0       |
+|    y_55_fu_5164_p2             |     |        | y_55              | xor       | auto                     | 0       |
+|    xor_ln154_40_fu_5170_p2     |     |        | xor_ln154_40      | xor       | auto                     | 0       |
+|    and_ln154_20_fu_5176_p2     |     |        | and_ln154_20      | and       | auto                     | 0       |
+|    y_56_fu_5182_p2             |     |        | y_56              | xor       | auto                     | 0       |
+|    xor_ln154_42_fu_5188_p2     |     |        | xor_ln154_42      | xor       | auto                     | 0       |
+|    and_ln154_21_fu_5194_p2     |     |        | and_ln154_21      | and       | auto                     | 0       |
+|    y_57_fu_5200_p2             |     |        | y_57              | xor       | auto                     | 0       |
+|    xor_ln154_44_fu_5206_p2     |     |        | xor_ln154_44      | xor       | auto                     | 0       |
+|    and_ln154_22_fu_5212_p2     |     |        | and_ln154_22      | and       | auto                     | 0       |
+|    y_58_fu_5218_p2             |     |        | y_58              | xor       | auto                     | 0       |
+|    xor_ln154_46_fu_5224_p2     |     |        | xor_ln154_46      | xor       | auto                     | 0       |
+|    and_ln154_23_fu_5230_p2     |     |        | and_ln154_23      | and       | auto                     | 0       |
+|    y_59_fu_5236_p2             |     |        | y_59              | xor       | auto                     | 0       |
+|    xor_ln154_48_fu_5242_p2     |     |        | xor_ln154_48      | xor       | auto                     | 0       |
+|    and_ln154_24_fu_5248_p2     |     |        | and_ln154_24      | and       | auto                     | 0       |
+|    y_60_fu_5254_p2             |     |        | y_60              | xor       | auto                     | 0       |
+|    sparsemux_49_5_64_1_1_U3    |     |        | tmp_1             | sparsemux | compactencoding_dontcare | 0       |
+|    y_26_fu_5363_p2             |     |        | y_26              | xor       | auto                     | 0       |
+|    t1_1_fu_5369_p2             |     |        | t1_1              | xor       | auto                     | 0       |
+|    t0_1_fu_5375_p2             |     |        | t0_1              | xor       | auto                     | 0       |
+|    t3_1_fu_5381_p2             |     |        | t3_1              | xor       | auto                     | 0       |
+|    t2_1_fu_5387_p2             |     |        | t2_1              | xor       | auto                     | 0       |
+|    xor_ln173_fu_5437_p2        |     |        | xor_ln173         | xor       | auto                     | 0       |
+|    y_fu_5443_p2                |     |        | y                 | xor       | auto                     | 0       |
+|    xor_ln174_fu_5493_p2        |     |        | xor_ln174         | xor       | auto                     | 0       |
+|    y_27_fu_5499_p2             |     |        | y_27              | xor       | auto                     | 0       |
+|    xor_ln175_fu_5549_p2        |     |        | xor_ln175         | xor       | auto                     | 0       |
+|    y_28_fu_5555_p2             |     |        | y_28              | xor       | auto                     | 0       |
+|    xor_ln176_fu_5605_p2        |     |        | xor_ln176         | xor       | auto                     | 0       |
+|    y_29_fu_5611_p2             |     |        | y_29              | xor       | auto                     | 0       |
+|    xor_ln177_fu_5661_p2        |     |        | xor_ln177         | xor       | auto                     | 0       |
+|    y_30_fu_5667_p2             |     |        | y_30              | xor       | auto                     | 0       |
+|    y_61_fu_5673_p3             |     |        | y_61              | select    | auto_sel                 | 0       |
+|    y_62_fu_5680_p3             |     |        | y_62              | select    | auto_sel                 | 0       |
+|    y_63_fu_5687_p3             |     |        | y_63              | select    | auto_sel                 | 0       |
+|    y_64_fu_5694_p3             |     |        | y_64              | select    | auto_sel                 | 0       |
+|    y_65_fu_5701_p3             |     |        | y_65              | select    | auto_sel                 | 0       |
+|    icmp_ln411_fu_2286_p2       |     |        | icmp_ln411        | seteq     | auto                     | 0       |
+|    r_4_fu_2291_p2              |     |        | r_4               | add       | fabric                   | 0       |
+|    or_ln416_fu_2310_p2         |     |        | or_ln416          | or        | auto                     | 0       |
+|    select_ln416_fu_2320_p3     |     |        | select_ln416      | select    | auto_sel                 | 0       |
+|    st_fu_5833_p2               |     |        | st                | xor       | auto                     | 0       |
+|    st_23_fu_5839_p2            |     |        | st_23             | xor       | auto                     | 0       |
+|    st_24_fu_5845_p2            |     |        | st_24             | xor       | auto                     | 0       |
+|    st_25_fu_5851_p2            |     |        | st_25             | xor       | auto                     | 0       |
+|    st_26_fu_5857_p2            |     |        | st_26             | xor       | auto                     | 0       |
+|    st_27_fu_5863_p2            |     |        | st_27             | xor       | auto                     | 0       |
+|    st_28_fu_5869_p2            |     |        | st_28             | xor       | auto                     | 0       |
+|    st_29_fu_5875_p2            |     |        | st_29             | xor       | auto                     | 0       |
+|    st_30_fu_5881_p2            |     |        | st_30             | xor       | auto                     | 0       |
+|    st_31_fu_5887_p2            |     |        | st_31             | xor       | auto                     | 0       |
+|    st_32_fu_5893_p2            |     |        | st_32             | xor       | auto                     | 0       |
+|    st_33_fu_5899_p2            |     |        | st_33             | xor       | auto                     | 0       |
+|    st_34_fu_5905_p2            |     |        | st_34             | xor       | auto                     | 0       |
+|    st_35_fu_5911_p2            |     |        | st_35             | xor       | auto                     | 0       |
+|    st_36_fu_5917_p2            |     |        | st_36             | xor       | auto                     | 0       |
+|    st_37_fu_5923_p2            |     |        | st_37             | xor       | auto                     | 0       |
+|    st_38_fu_5929_p2            |     |        | st_38             | xor       | auto                     | 0       |
+|    st_39_fu_5935_p2            |     |        | st_39             | xor       | auto                     | 0       |
+|    icmp_ln473_fu_6034_p2       |     |        | icmp_ln473        | setne     | auto                     | 0       |
++--------------------------------+-----+--------+-------------------+-----------+--------------------------+---------+
+
+
+================================================================
+== Storage Report
+================================================================
+  No bind storage info in design
+
+================================================================
+== Pragma Report
+================================================================
+* Valid Pragma Syntax
++-----------------+-----------------------------------------+-----------------------------------------------------------------------+
+| Type            | Options                                 | Location                                                              |
++-----------------+-----------------------------------------+-----------------------------------------------------------------------+
+| INLINE          |                                         | ../../../../Hybrid-Test/hash.cpp:52 in rotl64                         |
+| INLINE          |                                         | ../../../../Hybrid-Test/hash.cpp:81 in round_keccak_ascon             |
+| ARRAY_PARTITION | variable=PI_DST type=complete dim=1     | ../../../../Hybrid-Test/hash.cpp:109 in round_keccak_ascon, PI_DST    |
+| ARRAY_PARTITION | variable=RHO_ROT type=complete dim=1    | ../../../../Hybrid-Test/hash.cpp:110 in round_keccak_ascon, RHO_ROT   |
+| ARRAY_PARTITION | variable=KECCAK_RC type=complete dim=1  | ../../../../Hybrid-Test/hash.cpp:111 in round_keccak_ascon, KECCAK_RC |
+| ARRAY_PARTITION | variable=ASCON_RC type=complete dim=1   | ../../../../Hybrid-Test/hash.cpp:112 in round_keccak_ascon, ASCON_RC  |
+| ARRAY_PARTITION | variable=c type=complete dim=1          | ../../../../Hybrid-Test/hash.cpp:116 in round_keccak_ascon, c         |
+| ARRAY_PARTITION | variable=d type=complete dim=1          | ../../../../Hybrid-Test/hash.cpp:117 in round_keccak_ascon, d         |
+| ARRAY_PARTITION | variable=b type=complete dim=1          | ../../../../Hybrid-Test/hash.cpp:118 in round_keccak_ascon, b         |
+| INLINE          |                                         | ../../../../Hybrid-Test/hash.cpp:190 in hash_sponge                   |
+| ARRAY_PARTITION | variable=st type=complete dim=1         | ../../../../Hybrid-Test/hash.cpp:226 in hash_sponge, st               |
+| ARRAY_PARTITION | variable=buf type=complete dim=1        | ../../../../Hybrid-Test/hash.cpp:227 in hash_sponge, buf              |
+| ARRAY_PARTITION | variable=ASCON_INIT type=complete dim=1 | ../../../../Hybrid-Test/hash.cpp:237 in hash_sponge, ASCON_INIT       |
+| UNROLL          |                                         | ../../../../Hybrid-Test/hash.cpp:243 in hash_sponge                   |
+| PIPELINE        | ii=1                                    | ../../../../Hybrid-Test/hash.cpp:275 in hash_sponge                   |
+| LOOP_TRIPCOUNT  | min=13 max=512                          | ../../../../Hybrid-Test/hash.cpp:278 in hash_sponge                   |
+| ARRAY_PARTITION | variable=blk type=complete dim=1        | ../../../../Hybrid-Test/hash.cpp:352 in hash_sponge, blk              |
+| ARRAY_PARTITION | variable=a type=complete dim=1          | ../../../../Hybrid-Test/hash.cpp:400 in hash_sponge, a                |
+| ARRAY_PARTITION | variable=y type=complete dim=1          | ../../../../Hybrid-Test/hash.cpp:401 in hash_sponge, y                |
+| INTERFACE       | mode=axis port=in                       | ../../../../Hybrid-Test/hash.cpp:517 in hash_top, in                  |
+| INTERFACE       | mode=axis port=out                      | ../../../../Hybrid-Test/hash.cpp:518 in hash_top, out                 |
+| INTERFACE       | mode=ap_ctrl_none port=return           | ../../../../Hybrid-Test/hash.cpp:519 in hash_top, return              |
++-----------------+-----------------------------------------+-----------------------------------------------------------------------+
+
+

@@ -57,9 +57,30 @@ set CTRL [env_or CTRL lite]
 if {$CTRL ni {lite ib}} { error "CTRL must be lite or ib: '$CTRL'" }
 set CTRL_CFLAGS [expr {$CTRL eq "ib" ? "-DHASH_INBAND" : ""}]
 
+# -----------------------------------------------------------------------------
+# [OPT] B-13: optimization step of the sources, selected by the design label
+#   b13-s1 ... b13-s4  ->  -DB13_STEP=1 ... 4   (see <VARIANT>/hash.h)
+#   one label per step: every step gets its own build/ and results/ folders, so the four
+#   steps can run side by side (scripts/hls/run_b13.bat) and none overwrites another.
+#   Other labels: no flag (b04 and earlier sources do not know B13_STEP; b13 sources then
+#   build their default, the last step).
+#   The flag goes with CTRL_CFLAGS to synthesis, csim and cosim alike (add_src in run_point.tcl).
+# -----------------------------------------------------------------------------
+
+set STEP_CFLAGS ""
+if {[regexp {^b13-s([1-4])$} $DESIGN -> b13_step]} { set STEP_CFLAGS "-DB13_STEP=$b13_step" }
+# [WAS] CTRL_CFLAGS = -DHASH_INBAND (ib) or empty (lite)
+# [OPT] B-13: + the step flag
+set CTRL_CFLAGS [string trim "$CTRL_CFLAGS $STEP_CFLAGS"]
+
 set IP_VENDOR  unica.it
 set IP_LIBRARY hls
-set IP_VERSION 1.0
+# [WAS] set IP_VERSION 1.0
+# [OPT] B-13 (LOG-017): one version per design generation (rule: bump ip.version after every
+#       logic change of the IP), so that a block design cannot mix up the IPs:
+#       1.0 = b04 and earlier, 2.0 = b13-* (one-round-per-cycle core). The IPs packaged by the
+#       B-13 run of 26-27/11 still carry 1.0: re-package them before using them in Vivado.
+set IP_VERSION [expr {[string match b13-* $DESIGN] ? "2.0" : "1.0"}]
 
 # Hybrid-Test -> hybrid, Sha-Test -> sha3, Ascon-Test -> ascon
 proc variant_short {variant} {

@@ -1,2 +1,2 @@
 T_hls_ns,fmax_MHz,LUT,FF,DSP,BRAM,c_blk_ascon,tp_ascon_Mbps,tpa_ascon_Mbps_kLUT,pareto_ascon,lin_ascon,score_geomean_tpa,rank,reference,fmax_stop
-10,390,1036,1219,0,4,23.9,1044.1,1007.80,yes,NA,1007.80,1,yes,converged: hi - lo <= 5 MHz
+10,390,1036,1219,0,4,24.0,1041.4,1005.17,yes,NA,1005.17,1,yes,converged: hi - lo <= 5 MHz

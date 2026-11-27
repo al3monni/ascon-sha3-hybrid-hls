@@ -267,26 +267,41 @@ typedef struct {
     uint8_t mode;       // hybrid: 0 = Ascon, != 0 = SHA-3 (rate from mdlen)
     int mdlen;          // digest bytes
     int rate;           // r [bytes]
-    int len0, len1;     // message lengths, len1 - len0 = k * rate, len1 <= 256
+    // [WAS] len1 <= 256
+    // [OPT] B-13: len1 <= TP_MAXLEN (512)
+    int len0, len1;     // message lengths, len1 - len0 = k * rate, len1 <= TP_MAXLEN
     const char *d0, *d1;    // [OPT] B-03: expected digests of L(len0), L(len1) (golden.txt)
 } tp_cfg_t;
 
+// [WAS] len0 = 0 (sha3-256 / sha3-512 / ascon): the difference L(len1) - L(len0) also contained
+//       the load of the first block. Without overlap (b04, B-13 step 1) every block costs the
+//       same, so the value was the cycles per block anyway.
+// [OPT] B-13: with the overlap (step 2+) the first block is loaded while nothing else runs,
+//       the following ones during the rounds of the previous block: measured from len0 = 0
+//       SHA3-256 gave 42 cycles in csim instead of the 25 of every later block. Both lengths
+//       now start with ONE full block (len0 >= rate), so the first load cancels out and
+//       C_blk is the steady-state cost of a block, as in the throughput of the literature
+//       (TP = r * f / C_blk, long messages). Same value as before for b04 and step 1.
+//       Digests: Python hashlib (SHA-3) and an Ascon-Hash256 written from SP 800-232 and
+//       checked on the KAT of test_hash(); same message msg[i] = (i*167 + 13) mod 256.
+#define TP_MAXLEN 512
+
 static const tp_cfg_t TP_CFG[] = {
-    { "sha3-256",  1, 32, 136,   0, 136,    // k = 1
-      "A7FFC6F8BF1ED76651C14756A061D662F580FF4DE43B49FA82D80A4B80F8434A",
-      "8637968A097008C992AF0EE4342D218DE523A99EEF03A4DAF8359CCCB473A432" },
-    { "sha3-256v", 1, 32, 136, 120, 256,    // k = 1, linearity check
-      "E40C13F3F4EBA4F21BD89D0A5BE837828621D43C417F445E95CE060436C922A4",
-      "504503C9DDEDF72E7E3563CC886E1CF1F6F38788FC2CB7E644C9AA9B9CC75EB5" },
-    { "sha3-512",  2, 64,  72,   0, 216,    // k = 3
-      "A69F73CCA23A9AC5C8B567DC185A756E97C982164FE25859E0D1DCC1475C80A615B2123AF1F5F94C11E3E9402C3AC558F500199D95B6D3E301758586281DCD26",
-      "2C31F033C5CE9C692B15CBC820DCB9086AAA710CE851490F61955CF70512CE1918EAD137DB1F5F4F5200457576E5E86891671C3506254CDFAC1393779783C968" },
-    { "sha3-512v", 2, 64,  72,  40, 256,    // k = 3, linearity check (optional)
-      "7E7336BB852629F292A2914A554A9AE0B1FB722783476831479B302A8CF5B34446C0AA59C1BE75AF1C58159362C060A843979075DB2C049DE477C89F57BE4ECE",
-      "4044F2090AFFBF07AF9EE2B19B0002932EC67D116A45DA54A08F9C284DD686F727237F346B26EF2DADB856365E689BEFACCADF8DF6050B25BD8E38DB837829C3" },
-    { "ascon",     0, 32,   8,   0, 256,    // k = 32
-      "0B3BE5850F2F6B98CAF29F8FDEA89B64A1FA70AA249B8F839BD53BAA304D92B2",
-      "5D2C237C7E5830EA1CFE4E9AB186C524AD598991291716BEF5CD6AA7A920510C" },
+    { "sha3-256",  1, 32, 136, 136, 408,    // k = 2
+      "8637968A097008C992AF0EE4342D218DE523A99EEF03A4DAF8359CCCB473A432",
+      "9521719889B17B3C5F38696E6CBD6B558426DD46F07CFEB3FCC5601C54984D1A" },
+    { "sha3-256v", 1, 32, 136, 150, 422,    // k = 2, linearity check
+      "42A6F2800B373945FF6912E9D184B66AF39F4E8B02FA4C56D9CA0E830B37F5FF",
+      "200843683058227833C84B26436073CE8140C5C8B837AF567627169873467C3F" },
+    { "sha3-512",  2, 64,  72,  72, 360,    // k = 4
+      "9276684EE72B6E3E741CDF242F2A4955928959E42AF669342456CCDB54A0DFEB2DEA9FFA5C8E58D9AD5AC869F8C20EE91B88A45C0966F99C8F4325636A20F580",
+      "795E7C0DEA1E71C125A7F569AA9D9C5DC5BBC9AE3C699E80D714824325C469FE2C5E2ACFA9C43201CABD854445468BAB330107A4DACCFF497E4A5678DEDE73FD" },
+    { "sha3-512v", 2, 64,  72, 100, 388,    // k = 4, linearity check (optional)
+      "5126802FB57E5F67293DC6E77A99D810A34943717E6F6E25921505CD25C2ABD66CC02245851B71F8621E82BF0DB2E749AA7DD08277FB29D81A48FA3BCC0A8A92",
+      "68785F9373E267CA0F97A90087FA754EA467E2194FC72A803CA8CB6ED2F5C4338DC1659890B9998E3CE493676703AA0BD206119DFE6492AEF0ED48B660CDC662" },
+    { "ascon",     0, 32,   8,   8, 264,    // k = 32
+      "CC3817154487671A5FBBC78B9FACE865993385606430480E9974418A15215628",
+      "286310B40CCE944E7071CED2130786B5BCE36A77E0E8891E518F7F5DC466CDFA" },
 };
 #define TP_NCFG ((int)(sizeof(TP_CFG) / sizeof(TP_CFG[0])))
 
@@ -294,7 +309,8 @@ static int test_throughput(const char *algo){
 
     const tp_cfg_t *c = NULL;
     int i, j, ret, fails = 0;
-    uint8_t msg[256], ref[64], out[64];
+    // [WAS] uint8_t msg[256]   [OPT] B-13: TP_MAXLEN bytes (steady-state configs, see TP_CFG)
+    uint8_t msg[TP_MAXLEN], ref[64], out[64];
 
     for (i = 0; i < TP_NCFG; i++)
         if (strcmp(TP_CFG[i].name, algo) == 0) c = &TP_CFG[i];
@@ -310,7 +326,7 @@ static int test_throughput(const char *algo){
     // [OPT] B-03: no C reference any more, the expected digests are constants (golden.txt)
 
     // deterministic message (latency is data-independent; content only feeds the digest check)
-    for (i = 0; i < 256; i++) msg[i] = (uint8_t)(i * 167u + 13u);
+    for (i = 0; i < TP_MAXLEN; i++) msg[i] = (uint8_t)(i * 167u + 13u);
 
     const int lens[2] = { c->len0, c->len1 };
     const char *refs[2] = { c->d0, c->d1 };

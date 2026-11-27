@@ -4,9 +4,11 @@ rem run_fmax_point.bat - LOG-016: one probe of the Fmax search
 rem   csynth at T_HLS (fixed RTL) + export_design -flow impl with the Vivado OOC clock at
 rem   <MHz> (run_point.tcl, F_VIVADO, STEPS=impl: no csim / cosim)
 rem Location : <repo>\scripts\hls\run_fmax_point.bat
-rem Usage    : run_fmax_point.bat <VARIANT> <MHz> <lite|ib> <T_HLS> <log>
+rem Usage    : run_fmax_point.bat <VARIANT> <MHz> <lite|ib> <T_HLS> <log> [<DESIGN>]
 rem            (called by fmax_search.tcl, not meant to be run by hand)
 rem [OPT] LOG-016: one folder per fixed RTL (T_<T_HLS>), see run_point.tcl
+rem [OPT] B-13: optional 6th argument = design label (fmax_search.tcl passes its own); empty
+rem       -> scripts\hls\design.txt, as before
 rem Output   : build\fmax\<design>\<VARIANT>[-ib]\T_<ns>\F_<MHz>\
 rem ============================================================================
 setlocal
@@ -22,7 +24,8 @@ set "F_VIVADO=%~2"
 set "CTRL=%~3"
 set "T_HLS=%~4"
 set "STEPS=impl"
-set "DESIGN="
+rem [WAS] set "DESIGN="
+set "DESIGN=%~6"
 call "%VITIS_RUN%" --mode hls --tcl scripts\hls\run_point.tcl > "%~5" 2>&1
 set "RC=%errorlevel%"
-endlocal & exit /b %RC%
+endlocal & exit /b %RC%

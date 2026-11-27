@@ -47,7 +47,8 @@
 #            results/fmax/<DESIGN>/<VDIR>/<T>/points.csv    one row per probe
 #            results/fmax/<DESIGN>/<VDIR>/<T>/F_<MHz>/export_impl.rpt
 #            results/fmax/<DESIGN>/<VDIR>/<T>/fmax.txt      result of the search
-#            logs/fmax/<VDIR>_<T>_F_<MHz>.log, logs/fmax/progress_<VDIR>_<T>.txt
+#            logs/fmax/<DESIGN>/<VDIR>_<T>_F_<MHz>.log, logs/fmax/<DESIGN>/progress_<VDIR>_<T>.txt
+#            ([OPT] B-13: <DESIGN> sub-folder, parallel searches of several designs)
 #            (<T> = T_<T_HLS>, dots -> 'p', e.g. T_6p67)
 #
 # Values are post-route OOC (IP alone, no I/O constraints): they are not the frequency of the
@@ -89,7 +90,10 @@ set REF    [file join $ROOT build hls $DESIGN $VDIR $T_TAG]   ;# point of the fi
 # [OPT] LOG-016: one folder per fixed RTL (same layout as run_point.tcl with F_VIVADO)
 set BUILD  [file join $ROOT build fmax $DESIGN $VDIR $T_TAG]
 set OUT    [file join $ROOT results fmax $DESIGN $VDIR $T_TAG]
-set LOGS   [file join $ROOT logs fmax]
+# [WAS] set LOGS [file join $ROOT logs fmax]
+# [OPT] B-13: one log folder per design: the searches of b13-s1..s4 run in parallel on the same
+#       variant and RTL tag (T_10), and would otherwise write the same progress / probe logs
+set LOGS   [file join $ROOT logs fmax $DESIGN]
 set POINT_BAT [file nativename [file join $ROOT scripts hls run_fmax_point.bat]]
 file mkdir $OUT $LOGS
 
@@ -195,7 +199,10 @@ proc run_probe {f} {
     set log  [file nativename [file join $::LOGS ${::VDIR}_${::T_TAG}_$tag.log]]
     progress "probe $f MHz: start"
     set rc 0
-    if {[catch {exec cmd.exe /c $::POINT_BAT $::VARIANT $f $::CTRL $::T_HLS $log} msg]} {
+    # [WAS] exec ... $::VARIANT $f $::CTRL $::T_HLS $log    (run_fmax_point.bat cleared DESIGN)
+    # [OPT] B-13: + $::DESIGN, so that a probe synthesizes the sources of the design being
+    #       searched (step flag of common.tcl) and lands in its build/fmax/<DESIGN>/ folder
+    if {[catch {exec cmd.exe /c $::POINT_BAT $::VARIANT $f $::CTRL $::T_HLS $log $::DESIGN} msg]} {
         set rc 1
         progress "probe $f MHz: run_fmax_point returned an error ($msg), see $log"
     }
@@ -404,7 +411,9 @@ puts $fh "design:            $DESIGN"
 puts $fh "variant:           $VDIR"
 puts $fh "ctrl:              $CTRL"
 # [WAS] "... same RTL as the b04 IP" for every RTL  [OPT] LOG-016: only T_10 is the RTL of the bitstreams
-puts $fh "rtl:               $T_TAG (csynth @ $T_HLS ns[expr {$T_HLS == 10 ? ", same RTL as the b04 IP" : ""}])"
+# [WAS] "same RTL as the b04 IP" whenever T_HLS = 10, also for other designs (b13-*)
+# [OPT] B-13: only for the b04 design, the one of the bitstreams
+puts $fh "rtl:               $T_TAG (csynth @ $T_HLS ns[expr {$T_HLS == 10 && $DESIGN eq "b04" ? ", same RTL as the b04 IP" : ""}])"
 puts $fh "fmax_MHz:          [expr {$lo eq "" ? "NA" : $lo}]"
 puts $fh "f_achieved_MHz:    $fa_lo"
 puts $fh "LUT_at_fmax:       $lut_lo"

@@ -28,9 +28,17 @@ typedef ap_axiu<64, 0, 0, 0> axis64_t;
 //   [31:0] inlen (message bytes) | [47:32] mdlen (digest bytes) | [55:48] mode | [63:56] 0
 //   TLAST on the header only when no message beat follows (inlen = 0).
 // Status beat (TDATA): 0 = OK, 1 = TLAST did not match inlen (same meaning as ap_return).
+// [OPT] B-13: + bit 1 (value 2) = unsupported mdlen in SHA-3 mode. The rate buffer holds at
+//       most 18 words (SHA3-224), so only the four FIPS 202 digests are accepted:
+//       mdlen = 28 / 32 / 48 / 64 bytes. With another mdlen the stream protocol stays the same
+//       (input drained up to TLAST, ceil(mdlen/8) digest beats, at most 8, then the status)
+//       but the digest is meaningless. Ascon ignores mdlen (always 32 bytes), as before.
 #define HDR_INLEN(h)  ((int)     (uint32_t)  ((h)        & 0xFFFFFFFFULL))
 #define HDR_MDLEN(h)  ((int)     (uint32_t) (((h) >> 32) & 0xFFFFULL))
 #define HDR_MODE(h)   ((uint8_t) (uint32_t) (((h) >> 48) & 0xFFULL))
+
+#define HASH_ST_LEN   1         // TLAST did not match inlen
+#define HASH_ST_PARAM 2         // [OPT] B-13: unsupported mdlen (SHA-3 mode)
 
 #ifdef HASH_INBAND
 #define HASH_DIGEST_TLAST 0     // ib: TLAST on the status beat
@@ -46,44 +54,54 @@ typedef ap_axiu<64, 0, 0, 0> axis64_t;
 #define ROTR64(x, y) (((x) >> (y)) | ((x) << (64 - (y))))
 #endif
 
-// state context
-typedef struct {
+// ----- B-13: one-round-per-cycle core, optimization steps -----
+//
+// [WAS] b04: hash_ctx_t (state + pt / rsiz / mdlen / mode) passed to hash_init / hash_absorb /
+//       hash_squeeze, and keccakf_asconp12() = rolled round loop on a 2-port state
+//       (SHA3-256: 3290 cycles per block, Ascon: 449; LOG-016)
+// [OPT] B-13: the whole sponge is ONE finite-state machine in ONE loop with PIPELINE II=1
+//       (1 iteration = 1 clock cycle, see hash.cpp). State and rate buffer are local arrays
+//       fully partitioned into registers; the context struct and the per-phase functions
+//       are gone (the phases are FSM states, named after hash_init / absorb / squeeze).
+//
+// The optimizations are added one at a time, so that each one is measured alone.
+// B13_STEP selects how many are on (cumulative); the Tcl flow sets it from the design
+// label (b13-s1 ... b13-s4, see scripts/hls/common.tcl).
+// [WAS] default = all of them (4)
+// [OPT] LOG-017: default = step 2, the measured best throughput/area (step 4: -26 % Fmax,
+//       +35 % LUT for -4 % cycles; step 3 vs 2 still open, B-18). Also what the Vitis GUI builds.
+//
+//   step 1  1 round per clock cycle, shared chi, rate buffer, word-level padding;
+//           no overlap: load block -> XOR into the state (1 cycle) -> 24 / 12 rounds
+//   step 2  + overlap: the next block is loaded while the permutation runs (buffer free)
+//   step 3  + Ascon-Hash256 initial state precomputed: p12(IV || 0) is a constant,
+//           so the init permutation (12 cycles per message) is removed
+//   step 4  + absorb XOR fused into the first round (no XOR cycle per block)
+#ifndef B13_STEP
+#define B13_STEP 2
+#endif
+#if B13_STEP < 1 || B13_STEP > 4
+#error "B13_STEP must be 1, 2, 3 or 4"
+#endif
+#define B13_OVERLAP   (B13_STEP >= 2)
+#define B13_ASCON_IV  (B13_STEP >= 3)
+#define B13_FUSED_XOR (B13_STEP >= 4)
 
-    /*
-        [WAS] union { uint8_t b[200]; uint64_t q[25]; } st;
-              Two aliases of the same storage (byte view for absorb/pad/squeeze,
-              word view for the permutation). Because of the union HLS could not
-              split the context: the whole struct (state + counters) was mapped
-              into ONE memory (csynth storage report: H_i, 64-bit x 27 words), so
-              at most 2 state accesses per cycle and no ARRAY_PARTITION on the state.
+#define HASH_BUF_W   18         // rate buffer [64-bit words]: largest rate = SHA3-224, 1152 bit
+#define HASH_MAX_OUT 8          // digest beats: at most 8 (SHA3-512)
 
-        [OPT] B-01: word-only state. Byte accesses are rebuilt with shift/mask by
-              st_get_byte() / st_xor_byte() in hash.c (little-endian lanes, as in
-              FIPS 202 and SP 800-232, so the mapping is the same for both
-              algorithms and independent of `mode`). The state is now an ordinary
-              array that HLS can disaggregate from the counters and partition.
-              B-01 adds no partitioning pragma: its effect is measured alone.
-    */
+// [WAS] void keccakf_asconp12 (uint64_t st[25], uint8_t mode);       (one call = 12 / 24 rounds)
+// [OPT] B-13: one call = ONE round of either permutation (combinational, inlined in the FSM)
+void round_keccak_ascon(const uint64_t a[25], uint64_t y[25], bool sha, int r);
 
-    uint64_t st[25];                    // state: 25 x 64-bit words (Ascon uses st[0..4])
-
-    int pt, rsiz, mdlen, mode;		// these don't overflow
-	
-} hash_ctx_t;
-
-// Compression function.
-void keccakf_asconp12 (uint64_t st[25], uint8_t mode);
-
-// Sponge phases
-// [WAS] OpenSSL-like pointer API: hash_update(c, const void *data, len), hash_final(void *md, c)
-//       and the software wrapper hash(in, inlen, md, mdlen, mode)
-// [OPT] B-03: stream-only datapath, no pointer API left (one code path, the hardware one)
-int  hash_init   (hash_ctx_t *c, int mdlen, uint8_t mode);                              // mdlen = digest bytes
-// [WAS] B-03: hash_absorb(c, in, inlen, mode)
-// [OPT] B-04: + ended = the stream has no beat left to read when the absorb starts
-//       (lite: empty message, no DMA transfer; ib: TLAST already seen on the header beat)
-int  hash_absorb (hash_ctx_t *c, hls::stream<axis64_t> &in, int inlen, uint8_t mode, bool ended); // 0 = OK, 1 = length mismatch
-void hash_squeeze(hash_ctx_t *c, hls::stream<axis64_t> &out, uint8_t mode);             // padding + digest beats
+// [WAS] int  hash_init   (hash_ctx_t *c, int mdlen, uint8_t mode);
+//       int  hash_absorb (hash_ctx_t *c, hls::stream<axis64_t> &in, int inlen, uint8_t mode, bool ended);
+//       void hash_squeeze(hash_ctx_t *c, hls::stream<axis64_t> &out, uint8_t mode);
+// [OPT] B-13: one function, the FSM: init + absorb + squeeze (+ status beat in the ib version).
+//       ended = no beat left in the stream when the message starts (as `ended` in b04).
+//       Returns the status: 0 = OK, HASH_ST_LEN / HASH_ST_PARAM bits otherwise.
+int  hash_sponge(hls::stream<axis64_t> &in, hls::stream<axis64_t> &out,
+                 int inlen, int mdlen, uint8_t mode, bool ended);
 
 // Top-level IP
 // [WAS] void hash_top(uint8_t in[256], int inlen, uint8_t md[64], int mdlen, uint8_t mode);

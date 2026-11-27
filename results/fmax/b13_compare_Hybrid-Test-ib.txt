@@ -1,0 +1,27 @@
+B-13 (LOG-017) - Hybrid-Test-ib, T_HLS = 10 ns, every RTL at its own Fmax (Vivado OOC post-route)
+generated: 2026-11-27 13:04
+
+Steps: s1 = 1 round/cycle + shared chi + rate buffer, s2 = + overlap load/permutation,
+       s3 = + precomputed Ascon initial state, s4 = + absorb XOR fused into round 0.
+b04 = previous design (rolled rounds, LOG-016).
+
+1) Checks and HLS estimates (csyn_ = Vitis HLS ESTIMATE, not to be reported as area)
+design   csim  cosim fsm_II pipelined csyn_f_MHz csyn_LUT  csyn_FF   f@10ns_MHz
+b04      PASS  Pass  NA     NA        209.10     6511      2664      182.0     
+b13-s1   PASS  Pass  1      yes       183.69     20073     3442      167.3     
+b13-s2   PASS  Pass  1      yes       183.69     20011     3442      154.8     
+b13-s3   PASS  Pass  1      yes       183.69     20275     3587      162.0     
+b13-s4   PASS  Pass  1      yes       159.97     22757     3588      144.4     
+
+2) Post-route at Fmax + cosim cycles per block (steady state, main.cpp TP_CFG)
+design   Fmax   LUT    FF     | sha3-256: C_blk TP_Mbps TP/kLUT | sha3-512: C_blk TP_Mbps TP/kLUT | ascon: C_blk TP_Mbps TP/kLUT | score
+b04      310    3468   3078   | 3292.0 102.5 29.54           | 3268.7 54.6 15.75            | 449.0 44.2 12.74             | 18.10
+b13-s1   305    5438   3613   | 42.0 7901.0 1452.92          | 34.0 5167.1 950.18           | 14.0 1394.3 256.40           | 707.38
+b13-s2   310    5495   3614   | 25.0 13491.2 2455.18         | 25.0 7142.4 1299.80          | 13.0 1526.2 277.74           | 960.57
+b13-s3   280    5703   3620   | 25.0 12185.6 2136.70         | 25.0 6451.2 1131.19          | 13.0 1378.5 241.71           | 835.97
+b13-s4   230    7446   3625   | 24.0 10426.7 1400.30         | 24.0 5520.0 741.34           | 12.0 1226.7 164.74           | 555.07
+
+Expected C_blk from the csim of the FSM (cycles per block, SHA3-256 / SHA3-512 / Ascon):
+  s1 42 / 34 / 14   s2 25 / 25 / 13   s3 25 / 25 / 13   s4 24 / 24 / 12
+fsm_II must be 1 in every B-13 design: II = 2 would double every cycle count.
+score = geometric mean of TP/kLUT over the algorithms (tp_analysis.tcl).

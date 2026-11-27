@@ -3,5 +3,10 @@
 # Change it in the first commit of every optimization branch (e.g. b01),
 # so that a branch never overwrites the results of another design.
 # [WAS] b03
-# [OPT] B-04: Vivado integration (block design + bitstream), lite and in-band (ib) versions
-b04
+# [WAS] B-04: Vivado integration (block design + bitstream), lite and in-band (ib) versions
+#       b04
+# [OPT] B-13: one-round-per-cycle core; the four optimization steps are four labels
+#       (b13-s1 .. b13-s4, flag -DB13_STEP in common.tcl); scripts\hls\run_b13.bat runs all
+#       four via DESIGN. This file holds the default for every script:
+#       [WAS] b13-s4 (during the run of LOG-017)  [OPT] LOG-017: b13-s2, the chosen configuration
+b13-s2

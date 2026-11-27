@@ -11,15 +11,27 @@
 #   results/hls/<D>/<VDIR>/T_<ns>/cosim/<algo>.rpt   throughput cosim (run_cosim.tcl + collect.tcl)
 #   results/fmax/<D>/<VDIR>/T_<ns>/fmax.txt          Fmax and area at Fmax (fmax_search.tcl)
 #   results/fmax/<D>/<VDIR>/T_<ns>/points.csv        DSP / BRAM of the Fmax probe
-#   <VARIANT>/main.cpp                               TP_CFG: rate r, len0, len1 of each config
+#   results/hls/<D>/<VDIR>/tb_main.cpp               TP_CFG: rate r, len0, len1 of each config
+#                                                    ([OPT] B-13: testbench snapshot of the design,
+#                                                    collect.tcl; [WAS] <VARIANT>/main.cpp, still
+#                                                    the fallback when there is no snapshot)
 #
 # Definitions
 #   k      = (len1 - len0) / r                              extra blocks between the two messages
 #   C_blk  = (L(len1) - L(len0)) / k                        cycles per block
 #            lite (ap_ctrl_hs): L(len0) = min, L(len1) = max of the Verilog row
-#            ib (ap_ctrl_none): latencies counted from the start of the simulation, so
-#                               L(len1) = max - min and C_blk = (max - 2*min) / k
-#                               (checked on b04 T_10: 3290 / 3268 / 449, as in LOG-015)
+#            ib (ap_ctrl_none):
+#              [WAS] latencies counted from the start of the simulation, so
+#                    L(len1) = max - min and C_blk = (max - 2*min) / k
+#                    (checked on b04 T_10: 3290 / 3268 / 449, as in LOG-015)
+#              [OPT] B-13 (LOG-017): the latency of transaction 2 is counted from the start of
+#                    ITS input (the Interval column = offset between the two starts), not from
+#                    the start of the simulation: transaction 2 ends at max + interval, so
+#                    L(len1) = max + interval - min and C_blk = (max + interval - 2*min) / k.
+#                    Evidence: same C_blk for main and "v" configs (different lengths and
+#                    intervals): b04 sha3-256 / sha3-256v 3292 / 3292 (old formula 3290 / 3224,
+#                    the 2 % gap of B-11); b13-s2 25 / 25 as the csim of the FSM (old 21.5).
+#                    Equivalent: (total execution time - 1 - 2*min) / k.
 #   TP     = r * 8 * Fmax / C_blk                           [Mbit/s, Fmax in MHz]
 #   TP/A   = TP / (LUT_at_Fmax / 1000)                      [Mbit/s per kLUT]
 #   score  = geometric mean of TP/A over TP_ALGOS           aggregate criterion (ranking)
@@ -56,13 +68,19 @@ proc fmt {x {f %.1f}} { if {[is_num $x]} { return [format $f $x] }; return NA }
 
 # --- TP_CFG of the testbench: name -> {rate len0 len1} (last three numbers of each entry) ---
 set CFG [dict create]
-foreach line [split [rd [file join $ROOT $VARIANT main.cpp]] "\n"] {
+# [WAS] TP_CFG always read from <VARIANT>/main.cpp, i.e. the CURRENT testbench
+# [OPT] B-13: the testbench snapshot of the analyzed design first (the cosim reports were
+#       produced with ITS lengths: b04 has len0 = 0, b13 len0 = one block)
+set TB_SNAP [file join $ROOT results hls $DESIGN $VDIR tb_main.cpp]
+set TB_SRC  [expr {[file exists $TB_SNAP] ? $TB_SNAP : [file join $ROOT $VARIANT main.cpp]}]
+puts "tp_analysis: TP_CFG from $TB_SRC"
+foreach line [split [rd $TB_SRC] "\n"] {
     if {[regexp {^\s*\{\s*"([A-Za-z0-9-]+)"\s*,([0-9,\s]+),\s*(//.*)?$} $line -> name nums]} {
         set n [regexp -all -inline {\d+} $nums]
         if {[llength $n] >= 3} { dict set CFG $name [lrange $n end-2 end] }
     }
 }
-if {[dict size $CFG] == 0} { error "No TP_CFG entry found in $VARIANT/main.cpp" }
+if {[dict size $CFG] == 0} { error "No TP_CFG entry found in $TB_SRC" }
 set main_cfgs {}
 foreach a [dict keys $CFG] { if {[string index $a end] ne "v"} { lappend main_cfgs $a } }
 set TP_ALGOS [env_or TP_ALGOS $main_cfgs]
@@ -74,10 +92,15 @@ proc c_blk {tdir algo} {
     set k [expr {($l1 - $l0) / double($r)}]
     if {$k <= 0 || $k != int($k)} { error "TP_CFG $algo: (len1 - len0) / r = $k is not a positive integer" }
     set t [rd [file join $tdir cosim $algo.rpt]]
-    if {![regexp {\|\s*Verilog\|\s*(\w+)\|\s*(\d+)\|\s*\S+\|\s*(\d+)\|} $t -> st mn mx]} { return "" }
+    # Verilog row: status | latency min | avg | max | interval min | ...
+    # [WAS] regexp ... -> st mn mx
+    # [OPT] B-13: + iv = interval min (ib formula below)
+    if {![regexp {\|\s*Verilog\|\s*(\w+)\|\s*(\d+)\|\s*\S+\|\s*(\d+)\|\s*(\d+)\|} $t -> st mn mx iv]} { return "" }
     if {$st ne "Pass"} { return "" }
     if {$::CTRL eq "ib"} {
-        return [expr {($mx - 2.0 * $mn) / $k}]
+        # [WAS] return [expr {($mx - 2.0 * $mn) / $k}]
+        # [OPT] B-13: transaction 2 starts `interval` cycles after transaction 1 (see header)
+        return [expr {($mx + $iv - 2.0 * $mn) / $k}]
     }
     return [expr {($mx - $mn) / $k}]
 }
@@ -215,9 +238,10 @@ close $fh
 # --- tp_sweep.txt --------------------------------------------------------------------------
 set fh [open [file join $OUT tp_sweep.txt] w]
 puts $fh "LOG-016 - throughput/area of the HLS clock sweep, each RTL at its own Fmax"
-puts $fh "design: $DESIGN   variant: $VDIR   ctrl: $CTRL   reference RTL: T_HLS = $REF_T ns (b04 bitstreams)"
+# [WAS] "(b04 bitstreams)" for every design   [OPT] B-13: only for b04
+puts $fh "design: $DESIGN   variant: $VDIR   ctrl: $CTRL   reference RTL: T_HLS = $REF_T ns[expr {$DESIGN eq "b04" ? " (b04 bitstreams)" : ""}]"
 puts $fh "TP = r*8*Fmax/C_blk \[Mbit/s\]; TP/A = TP per kLUT at Fmax; score = geometric mean of TP/A over: $TP_ALGOS"
-puts $fh "Fmax and area: Vivado OOC post-route (fmax_search.tcl); C_blk: cosim ([expr {$CTRL eq "ib" ? "(max - 2*min)/k" : "(max - min)/k"}])"
+puts $fh "Fmax and area: Vivado OOC post-route (fmax_search.tcl); C_blk: cosim ([expr {$CTRL eq "ib" ? "(max + interval - 2*min)/k" : "(max - min)/k"}])"
 puts $fh ""
 puts $fh [format "%-6s %6s %6s %6s | %s | %8s %4s" T_ns Fmax LUT FF \
     [join [lmap a $TP_ALGOS { format "%-28s" "$a: C_blk TP TP/kLUT P" }] " | "] score rank]

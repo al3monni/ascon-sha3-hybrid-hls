@@ -31,6 +31,7 @@ Storico delle modifiche al codice e alla configurazione, dalla base di partenza 
 | [LOG-014](#log-014--b-03-interfaccia-axi4-stream--axi4-lite) | 2026-11-06 | B-03: interfaccia AXI4-Stream + AXI4-Lite (branch `b03-axi-stream`) | Hybrid, SHA-3, Ascon |
 | [LOG-015](#log-015--b-04-versione-in-band-e-flusso-vivado-per-la-kv260) | 2026-11-12/13 | B-04: versione in-band (senza AXI4-Lite) e flusso Vivado 2025.1.1 per la KV260 (block design, bitstream, prova su scheda) | Hybrid, SHA-3, Ascon |
 | [LOG-016](#log-016--ricerca-della-fmax-per-rtl-e-sweep-del-clock-hls) | 2026-11-20/21 | Ricerca della Fmax per RTL, sweep del clock HLS sull'ibrido, Fmax delle standalone, area equivalente nel posizionamento SOTA | Hybrid, SHA-3, Ascon |
+| [LOG-017](#log-017--b-13-core-a-un-round-per-ciclo-fsm-in-un-loop-pipelinato) | 2026-11-26/27 | B-13: core a un round per ciclo (FSM in un loop pipelinato), quattro ottimizzazioni misurate una alla volta, formula di C_blk corretta (B-11) | Hybrid |
 
 ---
 
@@ -797,6 +798,88 @@ Per l'ibrido i valori sono SHA3-256 / Ascon. Su SHA3-512 l'ibrido fa 54.6 Mbps e
 
 ---
 
+## LOG-017 — B-13: core a un round per ciclo (FSM in un loop pipelinato)
+
+**Contesto.** In b04 il limite era nei cicli per blocco, non nella frequenza: SHA3-256 3292 cicli, Ascon 449, contro i 24 del core Keccak high-speed e i 13 di ascon-verilog risintetizzati sulla xck26 (`docs/reports/posizionamento_sota.md`, K01 e K03). Le cause erano i round in loop rotolati e lo stato in una memoria a 2 porte. B-13 porta in HLS la struttura dei core RTL ad alte prestazioni: **un round combinatorio, il registro di stato e un buffer di rate**. La struttura è quella del core high-speed del Keccak team (*Keccak implementation overview* 3.2, §4.2): lì 1 round/ciclo è il punto migliore per throughput/area, e il buffer di I/O sovrappone il trasferimento del blocco successivo alla permutazione. Lavori recenti sull'unione di funzioni hash (SHARMONY, TCHES 2026, SHA-2 + SHA-3) condividono registri, costanti e controllo senza unificare il round. Qui si condivide anche il χ.
+
+**Decisioni**
+- **Architettura:** 1 round/ciclo per entrambi gli algoritmi (24 round Keccak, 12 Ascon); stato Ascon sulla riga y = 0 della matrice Keccak; **un solo χ**, con un mux 2:1 sulle 5 lane della riga 0 in ingresso al χ.
+- **Stile di codifica:** l'intero sponge è **una FSM in un solo loop con `PIPELINE II=1`** (un'iterazione = un ciclo di clock), con una sola lettura di `in` e una sola scrittura di `out` per ciclo. La lettura è non bloccante (`read_nb`): una `read()` bloccante fermerebbe l'intero loop, round compresi, quando il DMA non ha dati. Il datapath è unico per costruzione (un solo call-site del round), quindi `INLINE off` e `ALLOCATION` non servono più. Niente DATAFLOW né costrutti speciali: pragma usate `INTERFACE`, `ARRAY_PARTITION complete`, `PIPELINE II=1`, `INLINE`, `UNROLL` (solo sull'init, fuori dal loop) e `LOOP_TRIPCOUNT`.
+- **Quattro ottimizzazioni misurate una alla volta** (`B13_STEP`, cumulative, una etichetta di design per step):
+
+  | Step | Etichetta | Ottimizzazione |
+  |---|---|---|
+  | S1 | `b13-s1` | 1 round/ciclo, χ condiviso, buffer di rate, padding a livello di word; caricamento → XOR (1 ciclo) → permutazione |
+  | S2 | `b13-s2` | + overlap: il blocco successivo si carica durante la permutazione |
+  | S3 | `b13-s3` | + stato iniziale di Ascon-Hash256 precalcolato: p12(IV ‖ 0) è una costante, sparisce la permutazione di init |
+  | S4 | `b13-s4` | + XOR di absorb fuso nel round 0: niente ciclo di XOR per blocco |
+
+- **Digest SHA-3:** i quattro di FIPS 202 (`mdlen` = 28 / 32 / 48 / 64): il buffer ha 18 word (rate di SHA3-224). Con un altro `mdlen` lo status vale 2; il protocollo dello stream resta lo stesso.
+- **Metodo invariato rispetto a LOG-016:** T_HLS = 10 ns, Fmax cercata in Vivado (bisezione, 25 MHz poi 5 MHz), versione `ib`; la `lite` si misura a configurazione fissata (B-12).
+- **Rimandato** (B-14): unroll a compile-time di più round per ciclo, compreso Ascon a 2 round/ciclo sulle righe 0 e 1 del χ in cascata.
+
+**Modifiche**
+- `Hybrid-Test/hash.cpp` — riscrittura del core, annotata [WAS]/[OPT]:
+  - `round_keccak_ascon()` (nuova; [WAS] `keccakf_asconp12()`): un round di Keccak-f[1600] o di Ascon-p, combinatorio. ρ+π in forma statica (tabelle `PI_DST` / `RHO_ROT` derivate da `tiny_sha3` e controllate su FIPS 202): rotazioni costanti, quindi solo fili ([WAS] B-02, mai applicato). Il ramo Ascon calcola il layer lineare prima della S-box e sostituisce solo la riga 0 dell'ingresso del χ;
+  - `hash_sponge()` (nuova; [WAS] `hash_init` / `hash_absorb` / `hash_squeeze`): FSM con le fasi `P_LOAD`, `P_XOR`, `P_PERM`, `P_SQZ`, `P_STAT`. `st[25]` e `buf[18]` sono array locali partizionati completamente, quindi registri; `hash_ctx_t` non esiste più;
+  - padding a livello di word ([WAS] `st_xor_byte` con indice di byte variabile, cioè un decoder su 200 byte): la lane `pt >> 3` riceve il byte di pad, la lane `rw − 1` il bit 63 (SHA-3);
+  - il blocco finale si riconosce dalla posizione del padding (`pt < 8·rw`), non dal numero di word: una word finale parziale può riempire il buffer. È l'unico errore trovato in verifica, dal KAT Ascon a 23 byte, e corretto prima di ogni run;
+  - `hash_top` (`ib` e `lite`): interfacce, header e beat di status invariati.
+- `Hybrid-Test/hash.h`: macro `B13_STEP` / `B13_OVERLAP` / `B13_ASCON_IV` / `B13_FUSED_XOR`, `HASH_BUF_W`, `HASH_MAX_OUT`, bit di status `HASH_ST_LEN` / `HASH_ST_PARAM`; prototipi nuovi al posto di `hash_ctx_t` e delle funzioni dello sponge.
+- `Hybrid-Test/main.cpp` — configurazioni di throughput **a regime**. [WAS] `len0 = 0`: la differenza L(len1) − L(len0) conteneva anche il caricamento del primo blocco, che con l'overlap non si sovrappone a nulla (SHA3-256: 42 cicli in csim invece di 25). [OPT] entrambe le lunghezze partono da un blocco pieno, `TP_MAXLEN` = 512: SHA3-256 136 → 408 byte, SHA3-512 72 → 360, Ascon 8 → 264, configurazioni `v` con altre lunghezze. Per b04 e S1 il valore non cambia. Digest attesi da `hashlib` e dall'Ascon-Hash256 di riferimento (sotto).
+- `scripts/hls/common.tcl`: etichetta `b13-s<N>` → `-DB13_STEP=<N>`, passato a sintesi, csim e cosim; `IP_VERSION` per generazione di design (1.0 per b04, 2.0 per `b13-*`).
+- `scripts/hls/design.txt`: `b13-s4` durante il run ([WAS] `b04`), poi `b13-s2`, la configurazione scelta; anche il default di `B13_STEP` in `hash.h` è 2 ([WAS] 4), così la GUI di Vitis costruisce S2.
+- `scripts/hls/fmax_search.tcl`, `run_fmax_point.bat`: l'etichetta del design arriva ai probe ([WAS] `run_fmax_point.bat` azzerava `DESIGN`); log e avanzamento in `logs/fmax/<DESIGN>/`, così più design girano in parallelo sulla stessa variante.
+- `scripts/hls/tp_analysis.tcl` — **formula di C_blk per la versione `ib` corretta**. [WAS] C_blk = (max − 2·min)/k, con le latenze contate dall'inizio della simulazione. [OPT] La cosim conta la latenza della seconda transazione dall'arrivo dei suoi dati; lo scarto è la colonna *Interval*. Quindi C_blk = (max + interval − 2·min)/k. Inoltre `TP_CFG` si legge dalla copia del testbench salvata con i risultati del design (`results/hls/<D>/<V>/tb_main.cpp`), perché il testbench corrente può avere altre lunghezze.
+- `scripts/hls/collect.tcl`: salva `tb_main.cpp` alla prima raccolta di un design, senza mai sovrascriverlo. Copie aggiunte a mano per b04 (testbench del commit `8f23e86`) e per `b13-s1…s4`.
+- Nuovi: `scripts/hls/run_b13.bat` (flusso non presidiato dei quattro step, coda con al più `B13_JOBS` = 3 worker in parallelo, riavviabile), `scripts/hls/b13_worker.bat` (flusso completo di un design), `scripts/hls/b13_compare.tcl` (tabella `results/fmax/b13_compare_<V>.{txt,csv}`), `tests/b13_diff/` (test differenziale, sotto).
+- Risultati: `results/hls/b13-s{1..4}/`, `results/fmax/b13-s{1..4}/`, `results/fmax/b13_compare_Hybrid-Test-ib.*`; `results/fmax/b04/*-ib/tp_sweep.*` ricalcolati con la formula corretta.
+
+**Verifica**
+- **Funzionale, senza Vitis** (`tests/b13_diff/run.sh`, g++ con versioni minime di `hls_stream.h` e `ap_axi_sdata.h`), per i quattro step e le due versioni:
+  - KAT, golden e test di robustezza di `main.cpp` superati;
+  - 7010 casi per build: SHA3-224/256/384/512 e Ascon-Hash256, lunghezze 0–700 byte, due messaggi. Riferimento indipendente dal codice C: `hashlib`, e un'Ascon-Hash256 scritta da SP 800-232 che si controlla sui KAT di `main.cpp` e riproduce `tests/equivalence/golden.txt` (pyascon);
+  - stessi casi con bolle casuali del DMA (`read_nb` che fallisce con p = 0.4), due messaggi consecutivi sullo stesso stream, `mdlen` non supportato: tutto superato;
+  - cicli per blocco a regime contati sulle iterazioni della FSM: S1 42 / 34 / 14, S2–S3 25 / 25 / 13, S4 24 / 24 / 12 (SHA3-256 / SHA3-512 / Ascon).
+- **Vitis HLS e Vivado** (`run_b13.bat`, dal 26/11 18:25 al 27/11 13:42; il PC è rimasto sospeso dalle 19:43 alla mattina, i processi sono ripartiti al risveglio senza perdere dati):
+  - csim superata nei quattro step; `fsm_loop` pipelinato con **II = 1**, profondità 3;
+  - cosim KAT e le 5 cosim di throughput superate (digest corretti); con la formula corretta i cicli per blocco coincidono con la csim in tutte le configurazioni, `v` comprese;
+  - ricerca della Fmax: in ogni probe l'RTL è identico a quello di T_10.
+
+**Risultati** (`results/fmax/b13_compare_Hybrid-Test-ib.txt`; T_HLS = 10 ns, Vivado OOC post-route, ogni RTL alla propria Fmax; C_blk dalla cosim, a regime)
+
+| Design | Fmax [MHz] (primo fallito) | LUT | FF | C_blk SHA3-256 / SHA3-512 / Ascon | TP [Mbps] SHA3-256 / SHA3-512 / Ascon | TP/kLUT SHA3-256 / SHA3-512 / Ascon | Media geom. TP/kLUT |
+|---|---:|---:|---:|---|---|---|---:|
+| b04 | 310 (315) | 3468 | 3078 | 3292 / 3268.7 / 449.0 | 102.5 / 54.6 / 44.2 | 29.5 / 15.8 / 12.7 | 18.1 |
+| S1 | 305 (310) | 5438 | 3613 | 42 / 34 / 14 | 7901 / 5167 / 1394 | 1453 / 950 / 256 | 707.4 |
+| **S2** | **310 (315)** | **5495** | **3614** | **25 / 25 / 13** | **13491 / 7142 / 1526** | **2455 / 1300 / 278** | **960.6** |
+| S3 | 280 (285) | 5703 | 3620 | 25 / 25 / 13 | 12186 / 6451 / 1379 | 2137 / 1131 / 242 | 836.0 |
+| S4 | 230 (235) | 7446 | 3625 | 24 / 24 / 12 | 10427 / 5520 / 1227 | 1400 / 741 / 165 | 555.1 |
+
+Stime csynth (solo per il dataset di B-05, non da citare come area): circa 20 000 LUT stimate per S1–S3 e 22 757 per S4, contro le 5438–7446 post-route. La Fmax stimata è 183.7 MHz (S4: 160.0).
+
+**Osservazioni**
+- **S2 è la configurazione dell'ibrido.** Rispetto a b04: throughput SHA3-256 × 132 (102.5 → 13 491 Mbps), TP/kLUT × 83, media geometrica × 53, con il 58 % di LUT e il 17 % di FF in più. I FF (3614) sono in gran parte stato (1600 bit) e buffer (1152 bit).
+- **Rispetto ai core RTL di riferimento sulla xck26:**
+  - SHA3-256: 13.5 contro 18.2 Gbps di K03, e il 60 % del suo TP/kLUT (2455 contro 4097);
+  - Ascon: 1.53 contro 2.69 Gbps di K01;
+  - l'ibrido usa 5495 LUT, meno di K03 + K01 (5774), e copre entrambi gli algoritmi con interfaccia AXI-Stream e padding. K03 lascia il padding all'host: i perimetri vanno dichiarati nel confronto;
+  - l'area equivalente (formula di Rubattu, calcolata dai CLB) non è ancora aggiornata nel documento SOTA.
+- **S4 è scartato, ed è un risultato misurato.** Lo XOR fuso nel round 0 fa risparmiare il 4 % dei cicli (8 % su Ascon), ma costa il 26 % di Fmax e il 35 % di LUT. Il percorso critico parte dai confronti per lane del padding, passa per lo XOR e arriva nel round e nello stato (4.2 ns a 230 MHz).
+- **S3 contro S2 non è ancora deciso.** S3 toglie 11 cicli di latenza a ogni messaggio Ascon (cosim `ascon`: L(8) da 85 a 74 cicli) e costa 208 LUT. I 30 MHz in meno però non vengono dalla parte modificata: il percorso che fallisce a 285 MHz va dal contatore dei beat (confronto a 32 bit, due CARRY8) al reset sincrono di `buf[4]`, e la stessa logica c'è anche in S2. Probabilmente è variabilità di implementazione, da quantificare con più run (B-18).
+- **In S2 e S3 la Fmax è limitata dalla logica di controllo, non dal datapath.** I percorsi peggiori arrivano al registro del beat di uscita e al buffer, attraverso i contatori e i comparatori a 32 bit (`b`, `nbeats`). I percorsi del round hanno slack simile ma non peggiore. È il prossimo bersaglio (B-15), verso i 400 MHz di K03.
+- **Le stime csynth sono pessimistiche di circa 3.6 volte sulle LUT** per questa logica larga (in b04 lo erano di 1.9 volte): HLS somma gli operatori a 64 bit senza considerare l'impacchettamento nelle LUT6.
+- **B-11 è chiuso.** La discrepanza del 2 % tra `sha3-256` e `sha3-256v` in b04 dipendeva dalla formula di C_blk. Con la formula corretta le due configurazioni coincidono (3292 / 3292) e lo sweep di b04 non ha più avvisi di linearità; i valori di b04 cambiano di meno dello 0.1 %. Le tabelle di LOG-015 e LOG-016 restano come scritte: i valori corretti sono in `results/fmax/b04/*/tp_sweep.*`.
+- **Il costo in area del buffer non è isolato:** S1 ha già il buffer. Per isolarlo serve una variante di S1 con lo XOR diretto nello stato, come in b04 (B-16).
+
+**Note**
+- Gli IP impacchettati da questo run hanno ancora la versione 1.0. La versione 2.0 si applica dal prossimo `export_design`: vanno reimpacchettati prima di usarli in Vivado.
+- `fmax.txt` di `b13-s*`: l'etichetta "same RTL as the b04 IP" scritta da `fmax_search.tcl` era sbagliata per questi design. Corretti lo script (solo per b04) e i quattro file.
+- `minutes` in `fmax.txt` di S1–S3 include la notte di sospensione del PC.
+- La durata di un probe è circa 9–12 minuti (csynth 30 s, il resto Vivado OOC): il carico del flusso è per circa l'85 % nella ricerca della Fmax.
+
+---
+
 ## Backlog
 
 Attività pianificate, in ordine di priorità. Quando un'attività parte, riceve un `LOG-NNN`.
@@ -804,15 +887,21 @@ Attività pianificate, in ordine di priorità. Quando un'attività parte, riceve
 | ID | Attività | Varianti | Riferimento | Stato |
 |---|---|---|---|---|
 | B-01 | **Rimuovere la `union` su `st`** (LOG-013): stato solo `uint64_t q[25]` (Ascon: `q[5]`), viste a byte ricostruite con shift/mask. Sblocca `ARRAY_PARTITION` sullo stato e II=1 nei loop limitati dalle porte | tutte | `docs/optimizations/*` §1 | fatto (branch `b01-remove-union`) |
-| B-02 | Rompere la dipendenza seriale in `rho_pi()` | Hybrid, SHA-3 | `ottimizzazioni_logiche_{hybrid,sha3}.md` §2 | da fare |
+| B-02 | Rompere la dipendenza seriale in `rho_pi()` | Hybrid, SHA-3 | `ottimizzazioni_logiche_{hybrid,sha3}.md` §2 | Hybrid: assorbito da B-13 (ρ+π statico, LOG-017); SHA-3: con la standalone B-13 (B-17) |
 | B-03 | **Wrapper AXI4-Stream** (LOG-014: fatto nelle tre varianti; scelto AXI4-Lite + `inlen`/TLAST) (`hls::stream` + `ap_axiu`, TLAST sull'ultimo beat) per l'integrazione con AXI DMA. Da decidere: controllo via AXI-Lite oppure header in-band + `ap_ctrl_none` (32 bit, compatibile con il driver `uniss_dma` di [mdc-suite/AXI-based-driver-applications](https://github.com/mdc-suite/AXI-based-driver-applications)). Bozza AXI-Lite a 8 bit già verificata in C (KAT + TLAST) | Hybrid → poi tutte | `docs/optimizations/*` §3/§4 | fatto (branch `b03-axi-stream`) |
 | B-04 | Block design Vivado: Zynq MPSoC + AXI DMA + IP, bitstream/`.xsa`, applicazione di test sulla KV260 (LOG-015: bitstream delle 6 configurazioni `lite` / `ib`; prova su scheda superata in tutte e 6, tutti i digest corretti) | tutte | `scripts/vivado/`, `sw/kv260/` | fatto (branch `b04-vivado`) |
 | B-05 | Dataset di tesi: area stimata vs reale, II di sintesi vs II osservato in cosim, throughput/area per algoritmo (LOG-016: TP/area alla Fmax per le tre varianti `ib`) | tutte | — | in corso |
 | B-06 | Pulizia: rimuovere `keccakf_rndc` non usato in `keccakf_asconp12()` (Hybrid) e le variabili inutilizzate (`i`, `j`) | Hybrid | LOG-001 | da fare |
 | B-07 | Ottimizzazioni Ascon minori: ~~azzerare solo 5 word in `hash_init`~~ (fatto in B-01), absorb a granularità di word | Ascon | `ottimizzazioni_logiche_ascon.md` §2–3 | da fare |
-| B-08 | Rivalutare `PIPELINE II=1` su `rounds_loop`: in SHA-3 E5 ≈17× throughput/area a ≈2.8× LUT. Ha senso se la metrica è throughput/area e non area pura; da misurare dopo B-01 | SHA-3, Hybrid | LOG-006 | da fare |
-| B-09 | Partizionamento esplicito dello stato (`ARRAY_PARTITION`), sbloccato da B-01 (`AUTO_PARTITION=off` di default, LOG-013). È l'intervento con più impatto sui cicli per blocco | Hybrid → poi tutte | LOG-013, LOG-016 | da fare |
+| B-08 | Rivalutare `PIPELINE II=1` su `rounds_loop`: in SHA-3 E5 ≈17× throughput/area a ≈2.8× LUT. Ha senso se la metrica è throughput/area e non area pura; da misurare dopo B-01 | SHA-3, Hybrid | LOG-006 | Hybrid: assorbito da B-13 (un round per ciclo, LOG-017); SHA-3: B-17 |
+| B-09 | Partizionamento esplicito dello stato (`ARRAY_PARTITION`), sbloccato da B-01 (`AUTO_PARTITION=off` di default, LOG-013). È l'intervento con più impatto sui cicli per blocco | Hybrid → poi tutte | LOG-013, LOG-016 | Hybrid: assorbito da B-13 (stato in registri, LOG-017); standalone: B-17 |
 | B-10 | Fmax del sistema sulla KV260 (block design con PS, AXI DMA e SmartConnect): sweep di `pl_clk0` con `build_bd.tcl` (`PL_MHZ`), uscite separate per frequenza, frequenza reale di `pl_clk0` e blocco del percorso critico; bitstream e prova su scheda alla frequenza trovata | Hybrid (poi tutte) | LOG-015, LOG-016 | da fare |
-| B-11 | Chiarire lo scarto del 2 % tra `sha3-256` e `sha3-256v` nella cosim di throughput | Hybrid, SHA-3 | LOG-016 | da fare |
+| B-11 | Chiarire lo scarto del 2 % tra `sha3-256` e `sha3-256v` nella cosim di throughput | Hybrid, SHA-3 | LOG-016, LOG-017 | fatto: era la formula di C_blk della versione `ib` (LOG-017) |
 | B-12 | Fmax e TP/area della versione `lite`, a configurazione fissata | tutte | LOG-016 | da fare |
+| B-13 | **Core a un round per ciclo**: FSM in un loop `PIPELINE II=1`, χ condiviso, buffer di rate con overlap; quattro step misurati uno alla volta (LOG-017). Configurazione scelta: S2 | Hybrid | LOG-017 | fatto (branch `b13-round-per-cycle`) |
+| B-14 | Opzioni architetturali rimandate: unroll a compile-time di più round per ciclo (`UNROLL_K` / `UNROLL_A`), compreso Ascon a 2 round/ciclo sulle righe 0 e 1 del χ in cascata | Hybrid → poi tutte | LOG-017 | da valutare |
+| B-15 | Fmax dell'ibrido B-13: percorsi critici nel controllo (contatori e comparatori a 32 bit di `b` / `nbeats`, registro del beat di uscita, reset del buffer). Contatori più stretti, flag precalcolati, registro di uscita | Hybrid → poi tutte | LOG-017 | da fare |
+| B-16 | Costo in area del buffer di rate: variante di S1 con XOR diretto nello stato, senza buffer | Hybrid | LOG-017 | da valutare |
+| B-17 | Standalone SHA-3 e Ascon con l'architettura B-13 (stessi step, senza S4) e confronto ibrido / standalone stessa architettura / core RTL di riferimento | SHA-3, Ascon | LOG-017 | da fare |
+| B-18 | Variabilità di implementazione Vivado: più run (strategie o seed) sugli RTL S2 e S3, prima di attribuire a S3 la perdita di Fmax | Hybrid | LOG-017 | da fare |
 | — | Dopo ogni modifica logica che cambia l'IP: incrementare `ip.version` nel package | tutte | — | regola |

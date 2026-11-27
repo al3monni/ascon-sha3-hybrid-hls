@@ -1,7 +1,7 @@
 T_hls_ns,fmax_MHz,LUT,FF,DSP,BRAM,c_blk_sha3-256,tp_sha3-256_Mbps,tpa_sha3-256_Mbps_kLUT,pareto_sha3-256,lin_sha3-256,c_blk_sha3-512,tp_sha3-512_Mbps,tpa_sha3-512_Mbps_kLUT,pareto_sha3-512,lin_sha3-512,c_blk_ascon,tp_ascon_Mbps,tpa_ascon_Mbps_kLUT,pareto_ascon,lin_ascon,score_geomean_tpa,rank,reference,fmax_stop
-3.33,340,3736,3950,0,0,4387.0,84.3,22.57,no,CHECK,4357.0,44.9,12.03,no,OK,509.9,42.7,11.42,no,NA,14.58,6,no,converged: hi - lo <= 5 MHz
-4,315,3531,3283,0,0,3914.0,87.6,24.80,no,CHECK,3892.0,46.6,13.20,no,OK,448.9,44.9,12.72,yes,NA,16.09,5,no,converged: hi - lo <= 5 MHz
-5,315,3539,3082,0,0,3314.0,103.4,29.22,yes,CHECK,3292.0,55.1,15.57,yes,OK,448.9,44.9,12.69,no,NA,17.94,4,no,converged: hi - lo <= 5 MHz
-6.67,310,3468,3078,0,0,3290.0,102.5,29.56,yes,CHECK,3268.0,54.6,15.76,yes,OK,448.9,44.2,12.74,yes,NA,18.11,1,no,converged: hi - lo <= 5 MHz
-8,310,3468,3078,0,0,3290.0,102.5,29.56,yes,CHECK,3268.0,54.6,15.76,yes,OK,448.9,44.2,12.74,yes,NA,18.11,2,no,converged: hi - lo <= 5 MHz
-10,310,3468,3078,0,0,3290.0,102.5,29.56,yes,CHECK,3268.0,54.6,15.76,yes,OK,448.9,44.2,12.74,yes,NA,18.11,3,yes,converged: hi - lo <= 5 MHz
+3.33,340,3736,3950,0,0,4389.0,84.3,22.56,no,OK,4357.7,44.9,12.03,no,OK,510.0,42.7,11.42,no,NA,14.58,6,no,converged: hi - lo <= 5 MHz
+4,315,3531,3283,0,0,3916.0,87.5,24.79,no,OK,3892.7,46.6,13.20,no,OK,449.0,44.9,12.72,yes,NA,16.08,5,no,converged: hi - lo <= 5 MHz
+5,315,3539,3082,0,0,3316.0,103.4,29.20,yes,OK,3292.7,55.1,15.57,yes,OK,449.0,44.9,12.69,no,NA,17.94,4,no,converged: hi - lo <= 5 MHz
+6.67,310,3468,3078,0,0,3292.0,102.5,29.54,yes,OK,3268.7,54.6,15.75,yes,OK,449.0,44.2,12.74,yes,NA,18.10,1,no,converged: hi - lo <= 5 MHz
+8,310,3468,3078,0,0,3292.0,102.5,29.54,yes,OK,3268.7,54.6,15.75,yes,OK,449.0,44.2,12.74,yes,NA,18.10,2,no,converged: hi - lo <= 5 MHz
+10,310,3468,3078,0,0,3292.0,102.5,29.54,yes,OK,3268.7,54.6,15.75,yes,OK,449.0,44.2,12.74,yes,NA,18.10,3,yes,converged: hi - lo <= 5 MHz
