@@ -1,37 +1,92 @@
-PRIORITÀ
+TODO - ascon-sha3-hybrid-hls
+Aggiornato: 2026-12-03 (ultimo lavoro: LOG-017, branch b13-round-per-cycle)
 
-- Test FPGA Kria: integrazione dell'IP AXI con AXI DMA
-[https://github.com/mdc-suite/AXI-based-driver-applications/tree/main]
-
-
-WRITTEN THEORY
-
-- Motivare e giustificare la tesi. MYRTUS Security Manager + MYRTUS Security Levels + Crypto-Agility.
-[La Crypto-Agility giustifica un acceleratore ibrido rispetto ad implementazioni standalone?]
-
-- Scrivere paragrafo sullo stato dell'arte delle implementazioni di ASCON e SHA3 e su implementazioni IBRIDE
-- Scrivere paragrafo sullo stato dell'arte delle metriche usate
+Legenda
+  [ ]   da fare
+  [~]   in corso
+  [?]   da decidere / da valutare
+  B-NN  voce del Backlog in LOGBOOK.md (i dettagli stanno lì)
+  Le voci completate si tolgono da qui: lo storico resta nel LOGBOOK.
 
 
-PRAGMA
-
-- Organizzare prestazioni in base alle configurazioni
-
-
-LATENZA SOFTWARE
-
-- Misurare latenza software su ARM Kria + report
-- Report latenza software mio pc
-- Considerare se i risulati ottenuti sono all'interno della std
-- Fare dei grafici per la latenza software
-- Specificare come lavora il parametro dei cicli di clock per la latenza software
-- Provare a considerare il contesto per vedere quanto impatta il contorno sull'esecuzione del solo acceleratore (cpu e ram usage del processo)
+======================================================================
+0. REPO E HOUSEKEEPING
+======================================================================
+[ ] Merge di b13-round-per-cycle su main e push (LOG-017)
+[ ] Reimpacchettare gli IP b13 con ip.version 2.0 prima di usarli in Vivado
+[ ] Backlog del LOGBOOK: chiudere B-06 (keccakf_rndc non c'è più dopo B-13);
+    decidere se B-07 confluisce in B-17
+[ ] Aggiornare le istruzioni del progetto Claude (hash() SW e
+    ottimizzazioni_logiche.md non esistono più, B-01 chiuso)
 
 
-Comparare le prestazioni allo stato dell'arte degli algoritmi con quelle registrate
+======================================================================
+1. HARDWARE - CORE (Vitis HLS + Vivado OOC)
+======================================================================
+[ ] B-17  Standalone SHA-3 e Ascon con l'architettura B-13 (S1-S3, senza S4),
+          poi confronto: ibrido / standalone stessa architettura / core RTL.
+          Copre la parte standalone di B-02, B-08, B-09
+[ ] B-15  Fmax dell'ibrido B-13: percorsi critici nel controllo
+          (contatori e comparatori a 32 bit, registro di uscita, reset del buffer)
+[ ] B-18  Variabilità di implementazione Vivado (seed / strategie) su S2 e S3,
+          prima di attribuire a S3 la perdita di Fmax
+[?] B-16  Costo in area del buffer di rate (variante di S1 senza buffer)
+[?] B-14  Più round per ciclo (UNROLL_K / UNROLL_A, Ascon a 2 round/ciclo)
 
 
-TEST HARDWARE
+======================================================================
+2. HARDWARE - SISTEMA KV260
+======================================================================
+[ ] B-10  Fmax di sistema: sweep di pl_clk0, bitstream e prova su scheda
+          alla frequenza trovata
+[ ] B-12  Fmax e TP/area della versione lite, a configurazione fissata
+[ ] Misure su scheda: latenza e TP end-to-end (DMA + driver), overhead di I/O,
+    speed-up HW vs SW sull'ARM della KV260
 
-- Posizionamento prestazioni acceleratore ibrido rispetto allo stato dell'arte 
 
+======================================================================
+3. METRICHE E DATASET DI TESI
+======================================================================
+[~] B-05  Dataset: area stimata vs reale, II di sintesi vs II in cosim,
+          TP/area per algoritmo
+[ ] Ibrido vs standalone: risparmio d'area rispetto alla somma delle due,
+    TP/A sull'area della coppia, penalità per algoritmo, tempo di cambio modo
+[ ] Latenza scomposta (C_init, C_in, C_final, C_out) e TP su messaggi corti
+    (16, 64, 1536 B), oltre al TP asintotico
+[?] Potenza ed energia (oggi nessuno script le calcola):
+    SAIF dalla cosim, stima vectorless, oppure niente
+[?] Organizzare le prestazioni per configurazione (vecchia voce PRAGMA):
+    verificare se è già coperta da results/ e tp_sweep
+
+
+======================================================================
+4. STATO DELL'ARTE
+======================================================================
+[ ] Nuovo documento SOTA che sostituisce posizionamento_sota.md
+    (con b04 e b13, ibrido e standalone)
+[ ] stato_arte_fpga.xlsx: nuovi colori di sfondo per categoria
+    + colonna "Confronto diretto"
+[?] Struttura del documento: per algoritmo, per metrica o per vendor
+[?] Pubblico e lunghezza del documento (relatori / capitolo di tesi)
+
+
+======================================================================
+5. BENCHMARK SOFTWARE
+======================================================================
+[ ] Adattare run_all.sh al codice attuale: compila ancora *-Test/hash.c
+    e hash(), che dopo B-03 non esistono più
+[?] Implementazioni SW di riferimento da includere
+    (ascon-c, XKCP, tiny_sha3, OpenSSL)
+[ ] Run finale sul codice definitivo: KV260 ARM, WSL, Ubuntu nativo
+[ ] Report e grafici della latenza; controllo della dispersione (std)
+[ ] Spiegare come si misurano i cicli di clock nella latenza SW
+[ ] Impatto del contorno sull'esecuzione (CPU e RAM del processo)
+
+
+======================================================================
+6. SCRITTURA TESI
+======================================================================
+[ ] Motivazione: MYRTUS Security Manager + Security Levels + crypto-agility
+    (la crypto-agility giustifica un acceleratore ibrido rispetto alle standalone?)
+[ ] Stato dell'arte delle implementazioni Ascon, SHA-3 e ibride
+[ ] Stato dell'arte delle metriche
