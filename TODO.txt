@@ -14,8 +14,8 @@ Legenda
 0. REPO E HOUSEKEEPING
 ======================================================================
 [~] Ristrutturazione della repo, prima tranche (LOG-018)
-    [?] paper/: tutti i paper su git, ma non scaricati con il clone
-        (metodo da decidere: submodule su repo privato oppure Git LFS)
+    [ ] paper/: identificare e rinominare crypto-agility/24636.pdf e
+        ascon/07-hardware-implementation-of-ascon.pdf
     [ ] PRAGMA_REPORT.md in radice: pragma applicate oggi e prima, e perché
         (base: docs/reports/ pragma-analysis.docx, HLS_Pragma_Report.docx,
         report_pragma_HLS_hash.md, ASCON-SHA_PERFORMANCE.docx, storia git del codice)

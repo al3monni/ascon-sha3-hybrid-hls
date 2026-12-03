@@ -891,8 +891,22 @@ Stime csynth (solo per il dataset di B-05, non da citare come area): circa 20 00
 - `docs/notes/Notes.txt` eliminato: motivazioni e pro/contro dell'ibrido sono già in `ARCO_NARRATIVO.txt` (commit `b41ea2b`). La cartella `docs/notes/` non esiste più.
 - `README.md`: albero della repo aggiornato. `TODO.txt`: percorsi aggiornati e voci della ristrutturazione.
 
+**Modifiche — passo 2**
+- `paper/` diventa un **submodule** che punta al repo privato `ascon-sha3-hybrid-hls-papers`, con URL relativo in `.gitmodules` (`../ascon-sha3-hybrid-hls-papers.git`), così vale sia con HTTPS sia con SSH. Il contenuto è quello della vecchia `paper/` (sha3, ascon, crypto-agility, MYRTUS D3.1), copiato e verificato prima di togliere i file da questo repo.
+- Motivo: i paper restano su git, ma un clone normale non li scarica (servono `git submodule update --init paper` e l'accesso al repo privato). Il repo della tesi è pubblico, mentre molti paper sono di editori (IEEE, Elsevier, Springer).
+- `README.md` (albero e sezione *Materiale bibliografico*) e `TODO.txt` aggiornati.
+- Scartato: Git LFS con `fetchexclude` nello stesso repo, perché i PDF sarebbero rimasti pubblici.
+- La storia non è riscritta: i PDF committati prima di questo passo restano nella storia del repo.
+
+**Modifiche — passo 3** (nel repo dei paper, poi puntatore del submodule)
+- Aggiunti i paper di `Desktop/paper/` (lettura dello stato dell'arte, LOG-016/017). I doppioni esatti di file già presenti sono saltati dopo il confronto byte per byte (Rubattu et al.).
+- Tre cartelle nuove: `hybrid/` (Kundi et al., Choudhary et al.), `hls/` (Homsirikamol e Gaj, HLS e OpenCL per SHA-3), `benchmarking/` (Gaj et al. 2012, Mohajerani et al. 2020 e 2023).
+- I file con nomi illeggibili sono rinominati come `<PrimoAutore><Anno>_<tema>_<sede>.pdf` (es. `2012-368.pdf` → `Gaj2012_SHA3-finalists_ePrint-2012-368.pdf`), compresi `sha3/meco2015.pdf` (Ioannou et al.) e `sha3/s13389-023-00334-0.pdf` (Sideris et al.).
+- RECO-ASCON: tenuta la versione pubblicata (Integration 2023), tolta la versione accettata (`-am`).
+- `README.md` (albero e *Materiale bibliografico*) aggiornato.
+- Da identificare: `crypto-agility/24636.pdf` e `ascon/07-hardware-implementation-of-ascon.pdf`.
+
 **Passi successivi della tranche**
-- `paper/`: tutti i paper su git, ma non scaricati con il clone (metodo da decidere).
 - `OTTIMIZZAZIONI_LOGICHE.md` in radice (fatte, scartate, proposte rispetto alla baseline, con le conseguenze sulle prestazioni), a partire da `docs/optimizations/`; poi `docs/optimizations/` si elimina.
 - `PRAGMA_REPORT.md` in radice (pragma di oggi e di prima, e perché), a partire dai report pragma in `docs/reports/`.
 

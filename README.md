@@ -108,11 +108,14 @@ ascon-sha3-hybrid-hls/            # = workspace Vitis Unified (Vitis-HLS_Compone
 ├── reference/
 │   └── original-hybrid-code/     # base di partenza dell'ibrido (Makefile + sorgenti, pre-HLS)
 │
-└── paper/                        # materiale bibliografico
+└── paper/                        # materiale bibliografico: submodule privato, non scaricato col clone
     ├── Integrating_FPGA-Based_Acceleration_in_Industrial_Motion_Control_System.pdf
     ├── MYRTUS-D3.1-MYRTUSReferenceInfrastructure-v1.pdf
     ├── ascon/                    # paper e standard su Ascon (incl. NIST SP 800-232)
     ├── sha3/                     # paper e standard su SHA-3 (incl. NIST FIPS 202)
+    ├── hybrid/                   # core che condividono risorse tra più algoritmi
+    ├── hls/                      # implementazioni e metodologia HLS per la crittografia
+    ├── benchmarking/             # metodologia di valutazione su FPGA (GMU: SHA-3, NIST LWC)
     └── crypto-agility/           # NIST CSWP 39, sintesi e slide sulla crypto-agility
 ```
 
@@ -306,10 +309,19 @@ Il block design è composto da: Zynq MPSoC (preset KV260), due AXI DMA a 64 bit 
 
 ## Materiale bibliografico
 
-La cartella `paper/` raccoglie la letteratura di riferimento, organizzata per tema:
+La cartella `paper/` raccoglie la letteratura di riferimento. È un **submodule** che punta al repo privato `ascon-sha3-hybrid-hls-papers` (URL relativo in `.gitmodules`): un clone normale lascia la cartella vuota. Per scaricarla serve l'accesso al repo privato:
+
+```bash
+git submodule update --init paper
+```
+
+I paper sono organizzati per tema:
 
 - **`sha3/`** — implementazioni FPGA di SHA-3 e lo standard **NIST FIPS 202**.
 - **`ascon/`** — implementazioni hardware di Ascon e lo standard **NIST SP 800-232**.
+- **`hybrid/`** — core che condividono risorse tra più algoritmi (AES + SHA-3, ASCON-KECCAK).
+- **`hls/`** — implementazioni HLS/OpenCL di SHA-3 e metodologia di benchmarking HLS.
+- **`benchmarking/`** — metodologia di valutazione su FPGA del GMU (finalisti SHA-3, candidati NIST LWC, analisi side-channel).
 - **`crypto-agility/`** — **NIST CSWP 39** più una sintesi ragionata e slide sul tema.
 - Livello superiore — **MYRTUS D3.1** (reference infrastructure) e un paper sull'accelerazione FPGA nel motion control industriale.
 
