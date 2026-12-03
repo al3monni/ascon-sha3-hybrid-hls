@@ -1,0 +1,4 @@
+[submodule "paper"]
+	path = paper
+	url = ../ascon-sha3-hybrid-hls-papers.git
+	branch = main
