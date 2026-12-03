@@ -12,10 +12,9 @@ Legenda
 ======================================================================
 0. REPO E HOUSEKEEPING
 ======================================================================
-[ ] Merge di b13-round-per-cycle su main e push (LOG-017)
+[ ] Merge di b13-round-per-cycle su main a ottimizzazioni concluse (LOG-017);
+    fino ad allora si lavora su b13-round-per-cycle
 [ ] Reimpacchettare gli IP b13 con ip.version 2.0 prima di usarli in Vivado
-[ ] Backlog del LOGBOOK: chiudere B-06 (keccakf_rndc non c'è più dopo B-13);
-    decidere se B-07 confluisce in B-17
 [ ] Aggiornare le istruzioni del progetto Claude (hash() SW e
     ottimizzazioni_logiche.md non esistono più, B-01 chiuso)
 
