@@ -1,0 +1,67 @@
+PREMESSE
+
+Nell'infrastruttura del computing continuum la computazione è distribuita su tre livelli: edge, fog e cloud.
+I workload possono essere eseguiti via software tramite processori general purpose (CPU, GPU, microcontrollori) o accelerati tramite hardware (ASIC, FPGA).
+I dispositivi all' edge hanno spesso dei constraint di risorse, processori meno potenti e FPGA più piccole.
+
+La crypto-agility è la proprietà di un sistema (software, hardware, infrastruttura) di sostituire rapidamente algoritmi, primitive o parametri crittografici senza riprogettare l'architettura o interrompere il servizio.
+
+Questo si traduce nella possibilità di poter scegliere a runtime il protocollo di sicurezza da usare.
+
+In contesti come quello di MYRTUS questo significa non dover implementare un nuovo container con un acceleratore dedicato. Ma supportare entrambi i protocolli nativamente.
+
+Per abilitare la crypto-agility all' edge è necessario ottimizzare l'uso delle risorse disponibili.
+
+ASCON-Hash e SHA3 sono due standard crittografici post-quantum per quanto riguarda gli algoritmi di hashing. Entrambi sono basati su un meccanismo chiamato sponge construction, in cui il dato di input viene assorbito come l'acqua da una spugna e poi mandato in output come se la stessimo strizzando. Questo meccanismo permette di produrre un digest robusto.
+
+Nella transizione Post-Quantum entrambi gli algoritmi devono essere necessariamente supportati dai coprocessori crittografici. 
+
+Nonostante siano basati sullo stesso metodo, questi algoritmi differiscono tra loro per la struttura interna e i suoi parametri. Tuttavia, oltre a condividere una struttura simile, essi condividono una funzione interna, chiamata chi.
+
+Le due funzioni chi sono linearmente sovrapponibili, questo significa che, a meno di un termine lineare, implementano la stessa funzione matematica.
+
+La struttura simile e l'essere linearmente sovrapponibili permette di creare un componente ibrido che implementi entrambi gli algoritmi condividendo parte del codice.
+
+Questo vantaggio può essere sfruttato accelerando tramite hardware questo componente, in modo che un acceleratore ibrido performi come due acceleratori separati, ma risparmiando risorse.
+
+
+DOMANDA DI RICERCA
+
+Un acceleratore ibrido che implementi entrambi gli algoritmi ASCON-Hash e SHA3 occupa meno risorse FPGA della somma di due acceleratori separati e ha prestazioni simili comparabili allo stato dell'arte?
+
+(La funzione non-lineare χ (chi) è l'unico componente che consuma area in modo massiccio per entrambi gli algoritmi. Le altre operazioni (rotazioni, XORs, somme costanti) hanno un costo basso in termini hardware. Condividere il componente pesante permette di raggiungere un area ottimale.)
+
+--> Side Channel Certification: un acceleratore è meglio di averne due separati
+
+
+Due acceleratori standalone permettono di essere ottimizzati maggiormente e garantire prestazioni complessive maggiori.
+SHA3 non penalizzerebbe ASCON, che ha una struttura più semplice. Inoltre, con questa configurazione entrambi i protocolli possono essere usati contemporaneamente.
+
+
+CONTESTO - Stato dell'Arte
+
+Trovare un riferimento per acceleratori di entrambi gli algoritmi allo stato dell'arte per poterci posizionare rispetto ad essi.
+
+SHA3 e ASCON coperti su FPGA. Non esistono implementazioni ibride
+
+
+CONFRONTO
+
+Confronto software degli algoritmi in diverse implementazioni e configurazioni e su diversi dispositivi (Windows, WSL-x86, Ubuntu-x86 e Ubuntu-aarch64)
+Confronto risorse occupate tra gli acceleratori allo stato dell'arte e acceleratore ibrido.
+Confronto versioni standalone vs ibrida per prestazioni e area occupata
+
+
+CASO D'USO - Scenario MYRTUS
+
+Il Security Manager decide il livello di sicurezza
+Il nodo deve offrire le primitive di sicurezza sia in HW che in SW --> HW implementazioni multiple a seconda dello scenario
+Il Node Manager decide se pandare una task in HW o in SW
+
+
+SVILUPPI FUTURI
+
+più versioni dell'acceleratore ibrido in base all'obbiettivo e alla metrica da ottimizzare, area throughput latenza energia
+supportare anche altre funzioni della famiglia di ascon e sha e non solo hash, che sono basate sulla core function condivisibile
+
+
