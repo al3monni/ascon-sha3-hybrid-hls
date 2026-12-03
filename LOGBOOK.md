@@ -32,6 +32,7 @@ Storico delle modifiche al codice e alla configurazione, dalla base di partenza 
 | [LOG-015](#log-015--b-04-versione-in-band-e-flusso-vivado-per-la-kv260) | 2026-11-12/13 | B-04: versione in-band (senza AXI4-Lite) e flusso Vivado 2025.1.1 per la KV260 (block design, bitstream, prova su scheda) | Hybrid, SHA-3, Ascon |
 | [LOG-016](#log-016--ricerca-della-fmax-per-rtl-e-sweep-del-clock-hls) | 2026-11-20/21 | Ricerca della Fmax per RTL, sweep del clock HLS sull'ibrido, Fmax delle standalone, area equivalente nel posizionamento SOTA | Hybrid, SHA-3, Ascon |
 | [LOG-017](#log-017--b-13-core-a-un-round-per-ciclo-fsm-in-un-loop-pipelinato) | 2026-11-26/27 | B-13: core a un round per ciclo (FSM in un loop pipelinato), quattro ottimizzazioni misurate una alla volta, formula di C_blk corretta (B-11) | Hybrid |
+| [LOG-018](#log-018--ristrutturazione-della-repo-prima-tranche-documenti-di-lavoro-in-radice) | 2026-12-03 | Ristrutturazione della repo, prima tranche: documenti di lavoro in radice (in corso) | — |
 
 ---
 
@@ -877,6 +878,25 @@ Stime csynth (solo per il dataset di B-05, non da citare come area): circa 20 00
 - `fmax.txt` di `b13-s*`: l'etichetta "same RTL as the b04 IP" scritta da `fmax_search.tcl` era sbagliata per questi design. Corretti lo script (solo per b04) e i quattro file.
 - `minutes` in `fmax.txt` di S1–S3 include la notte di sospensione del PC.
 - La durata di un probe è circa 9–12 minuti (csynth 30 s, il resto Vivado OOC): il carico del flusso è per circa l'85 % nella ricerca della Fmax.
+
+---
+
+## LOG-018 — Ristrutturazione della repo, prima tranche: documenti di lavoro in radice
+
+**Contesto.** Prima di scrivere i documenti dei risultati, la repo viene riordinata: i documenti di lavoro vivi stanno in radice, accanto a `README.md` e `LOGBOOK.md`. La tranche procede per passi, e un file si elimina solo quando il suo contenuto è già in un altro documento. Il lavoro è sul branch `b13-round-per-cycle`, dove continuano le ottimizzazioni (merge su `main` a ottimizzazioni concluse).
+
+**Modifiche — passo 1**
+- `docs/notes/TODO.txt` → `TODO.txt`; `docs/notes/arco_narrativo.txt` → `ARCO_NARRATIVO.txt`.
+- `docs/reports/posizionamento_sota.md` → `POSIZIONAMENTO_SOTA.md`; `docs/reports/stato_arte_fpga.xlsx` → `STATO_ARTE_FPGA.xlsx`. Contenuto invariato: la riscrittura è una task a parte (`TODO.txt`, sezione 1).
+- `docs/notes/Notes.txt` eliminato: motivazioni e pro/contro dell'ibrido sono già in `ARCO_NARRATIVO.txt` (commit `b41ea2b`). La cartella `docs/notes/` non esiste più.
+- `README.md`: albero della repo aggiornato. `TODO.txt`: percorsi aggiornati e voci della ristrutturazione.
+
+**Passi successivi della tranche**
+- `paper/`: tutti i paper su git, ma non scaricati con il clone (metodo da decidere).
+- `OTTIMIZZAZIONI_LOGICHE.md` in radice (fatte, scartate, proposte rispetto alla baseline, con le conseguenze sulle prestazioni), a partire da `docs/optimizations/`; poi `docs/optimizations/` si elimina.
+- `PRAGMA_REPORT.md` in radice (pragma di oggi e di prima, e perché), a partire dai report pragma in `docs/reports/`.
+
+**Note.** Le voci precedenti (LOG-005, LOG-006, LOG-016, LOG-017) e `docs/reports/riepilogo_LOG-017.md` citano i percorsi vecchi e restano come scritte.
 
 ---
 

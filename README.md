@@ -56,6 +56,10 @@ Contro-argomenti considerati (e in gran parte **smentiti** dai dati raccolti fin
 ascon-sha3-hybrid-hls/            # = workspace Vitis Unified (Vitis-HLS_Components)
 ├── README.md
 ├── LOGBOOK.md                    # storico dettagliato delle modifiche al codice
+├── TODO.txt                      # attività aperte per area (rimandi al Backlog del LOGBOOK)
+├── ARCO_NARRATIVO.txt            # filo conduttore del lavoro: scheletro di tesi e presentazione
+├── POSIZIONAMENTO_SOTA.md        # stato dell'arte e posizionamento del nostro acceleratore
+├── STATO_ARTE_FPGA.xlsx          # dati completi dello stato dell'arte, con tutte le metriche
 ├── .gitignore  .gitattributes    # esclusi build/cache Vitis; testo normalizzato LF
 │
 ├── Hybrid-Test/                  # componente HLS — variante ibrida (SHA-3 + Ascon, `mode` a runtime)
@@ -99,8 +103,7 @@ ascon-sha3-hybrid-hls/            # = workspace Vitis Unified (Vitis-HLS_Compone
 ├── docs/
 │   ├── optimizations/            # candidati di ottimizzazione logica, uno per variante
 │   ├── reports/                  # report su pragma HLS ed esplorazione delle prestazioni (E0…E12, NE0)
-│   ├── presentations/            # slide (latenza software)
-│   └── notes/                    # Notes.txt (motivazioni, pro/contro) e TODO.txt
+│   └── presentations/            # slide (latenza software)
 │
 ├── reference/
 │   └── original-hybrid-code/     # base di partenza dell'ibrido (Makefile + sorgenti, pre-HLS)

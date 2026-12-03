@@ -1,5 +1,5 @@
 TODO - ascon-sha3-hybrid-hls
-Aggiornato: 2026-12-03 (ultimo lavoro: LOG-017, branch b13-round-per-cycle)
+Aggiornato: 2026-12-03 (ultimo lavoro: LOG-018, branch b13-round-per-cycle)
 
 Legenda
   [>]   prossima task (si fa subito)
@@ -13,11 +13,20 @@ Legenda
 ======================================================================
 0. REPO E HOUSEKEEPING
 ======================================================================
+[~] Ristrutturazione della repo, prima tranche (LOG-018)
+    [?] paper/: tutti i paper su git, ma non scaricati con il clone
+        (metodo da decidere: submodule su repo privato oppure Git LFS)
+    [ ] PRAGMA_REPORT.md in radice: pragma applicate oggi e prima, e perché
+        (base: docs/reports/ pragma-analysis.docx, HLS_Pragma_Report.docx,
+        report_pragma_HLS_hash.md, ASCON-SHA_PERFORMANCE.docx, storia git del codice)
+    [ ] Eliminare docs/optimizations/ quando OTTIMIZZAZIONI_LOGICHE.md è pronto
+        (sezione 1)
 [ ] Merge di b13-round-per-cycle su main a ottimizzazioni concluse (LOG-017);
     fino ad allora si lavora su b13-round-per-cycle
 [ ] Reimpacchettare gli IP b13 con ip.version 2.0 prima di usarli in Vivado
 [ ] Aggiornare le istruzioni del progetto Claude (hash() SW e
-    ottimizzazioni_logiche.md non esistono più, B-01 chiuso)
+    ottimizzazioni_logiche.md non esistono più, B-01 chiuso) e i filtri di
+    sync GitHub del progetto (documenti spostati in radice)
 
 
 ======================================================================
@@ -25,22 +34,24 @@ Legenda
 ======================================================================
 [>] Presentazione dei risultati: documento SOTA + metriche del nostro
     acceleratore, in forma leggibile
-    - sostituisce posizionamento_sota.md
+    - POSIZIONAMENTO_SOTA.md (radice), riscritto: stato dell'arte e nostro
+      posizionamento, solo con un subset dei lavori scelti
+    - accompagnato da STATO_ARTE_FPGA.xlsx completo, con tutte le metriche
     - include b04 e b13, ibrido e standalone
     - metriche nostre: quelle già calcolate (Fmax, cicli/blocco, TP, area,
       TP/area, area equivalente); quelle mancanti sono nella sezione 4
-    [ ] stato_arte_fpga.xlsx: nuovi colori di sfondo per categoria
+    [ ] STATO_ARTE_FPGA.xlsx: nuovi colori di sfondo per categoria
         + colonna "Confronto diretto"
+    [?] Formato: .md nella repo oppure Doc di Claude
     [?] Struttura del documento: per algoritmo, per metrica o per vendor
     [?] Pubblico e lunghezza (relatori / capitolo di tesi)
 
-[>] Documento delle modifiche e ottimizzazioni rispetto alla baseline:
-    tutte quelle applicate (LOG-001 ... LOG-017) e quelle proposte,
+[>] OTTIMIZZAZIONI_LOGICHE.md (radice): documento unico delle ottimizzazioni
+    fatte, scartate e proposte rispetto alla baseline (LOG-001 ... LOG-017),
     ognuna con le conseguenze sulle prestazioni
     - base di partenza: docs/optimizations/ottimizzazioni_logiche_*.md,
       fermi a LOG-014 (mancano LOG-015, LOG-016, B-13; nell'ibrido §1 e §2
       sono ancora tra le proposte ma sono già assorbiti da B-13)
-    [?] Un documento unico oppure i tre file per variante aggiornati
 
 
 ======================================================================
@@ -99,9 +110,9 @@ Legenda
 ======================================================================
 6. SCRITTURA TESI E PRESENTAZIONE
 ======================================================================
-[ ] Iniziare la bozza della tesi, seguendo docs/notes/arco_narrativo.txt
+[ ] Iniziare la bozza della tesi, seguendo ARCO_NARRATIVO.txt
     (scheletro di tesi e presentazione, da espandere)
-[ ] Iniziare la presentazione, sulla stessa traccia di arco_narrativo.txt
+[ ] Iniziare la presentazione, sulla stessa traccia di ARCO_NARRATIVO.txt
 [ ] Motivazione: MYRTUS Security Manager + Security Levels + crypto-agility
     (la crypto-agility giustifica un acceleratore ibrido rispetto alle standalone?)
 [ ] Stato dell'arte delle implementazioni Ascon, SHA-3 e ibride
