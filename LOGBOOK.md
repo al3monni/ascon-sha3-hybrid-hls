@@ -904,7 +904,8 @@ Stime csynth (solo per il dataset di B-05, non da citare come area): circa 20 00
 - I file con nomi illeggibili sono rinominati come `<PrimoAutore><Anno>_<tema>_<sede>.pdf` (es. `2012-368.pdf` → `Gaj2012_SHA3-finalists_ePrint-2012-368.pdf`), compresi `sha3/meco2015.pdf` (Ioannou et al.) e `sha3/s13389-023-00334-0.pdf` (Sideris et al.).
 - RECO-ASCON: tenuta la versione pubblicata (Integration 2023), tolta la versione accettata (`-am`).
 - `README.md` (albero e *Materiale bibliografico*) aggiornato.
-- Da identificare: `crypto-agility/24636.pdf` e `ascon/07-hardware-implementation-of-ascon.pdf`.
+- Identificati dalla prima pagina e rinominati: `crypto-agility/24636.pdf` → `NAS2017_Crypto-agility-interoperability-workshop.pdf` (National Academies, *Cryptographic Agility and Interoperability: Proceedings of a Workshop*, 2017) e `ascon/07-hardware-implementation-of-ascon.pdf` → `Kandi2023_Ascon-hardware-implementation.pdf` (Kandi et al., *Hardware Implementation of ASCON*). `Raphael2025_Ascon-IoT_Sensors.pdf` → `Raphael2025_ChaosFortress-vs-Ascon_Sensors.pdf`: il paper tratta ChaosFortress e lo confronta con Ascon.
+- Ioannou et al. (MECO 2015) era presente due volte, come copia degli atti e come copia IEEE, con lo stesso testo: tenuta la copia IEEE.
 
 **Passi successivi della tranche**
 - `OTTIMIZZAZIONI_LOGICHE.md` in radice (fatte, scartate, proposte rispetto alla baseline, con le conseguenze sulle prestazioni), a partire da `docs/optimizations/`; poi `docs/optimizations/` si elimina.
