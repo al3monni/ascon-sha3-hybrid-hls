@@ -2,6 +2,7 @@ TODO - ascon-sha3-hybrid-hls
 Aggiornato: 2026-12-03 (ultimo lavoro: LOG-017, branch b13-round-per-cycle)
 
 Legenda
+  [>]   prossima task (si fa subito)
   [ ]   da fare
   [~]   in corso
   [?]   da decidere / da valutare
@@ -20,10 +21,34 @@ Legenda
 
 
 ======================================================================
-1. HARDWARE - CORE (Vitis HLS + Vivado OOC)
+1. PROSSIME TASK - DOCUMENTI DEI RISULTATI
 ======================================================================
-[ ] B-17  Standalone SHA-3 e Ascon con l'architettura B-13 (S1-S3, senza S4),
-          poi confronto: ibrido / standalone stessa architettura / core RTL.
+[>] Presentazione dei risultati: documento SOTA + metriche del nostro
+    acceleratore, in forma leggibile
+    - sostituisce posizionamento_sota.md
+    - include b04 e b13, ibrido e standalone
+    - metriche nostre: quelle già calcolate (Fmax, cicli/blocco, TP, area,
+      TP/area, area equivalente); quelle mancanti sono nella sezione 4
+    [ ] stato_arte_fpga.xlsx: nuovi colori di sfondo per categoria
+        + colonna "Confronto diretto"
+    [?] Struttura del documento: per algoritmo, per metrica o per vendor
+    [?] Pubblico e lunghezza (relatori / capitolo di tesi)
+
+[>] Documento delle modifiche e ottimizzazioni rispetto alla baseline:
+    tutte quelle applicate (LOG-001 ... LOG-017) e quelle proposte,
+    ognuna con le conseguenze sulle prestazioni
+    - base di partenza: docs/optimizations/ottimizzazioni_logiche_*.md,
+      fermi a LOG-014 (mancano LOG-015, LOG-016, B-13; nell'ibrido §1 e §2
+      sono ancora tra le proposte ma sono già assorbiti da B-13)
+    [?] Un documento unico oppure i tre file per variante aggiornati
+
+
+======================================================================
+2. HARDWARE - CORE (Vitis HLS + Vivado OOC)
+======================================================================
+[ ] B-17  Sintesi dei nostri core standalone ottimizzati: SHA-3 e Ascon con
+          l'architettura B-13 (S1-S3, senza S4), poi confronto:
+          ibrido / standalone stessa architettura / core RTL.
           Copre la parte standalone di B-02, B-08, B-09
 [ ] B-15  Fmax dell'ibrido B-13: percorsi critici nel controllo
           (contatori e comparatori a 32 bit, registro di uscita, reset del buffer)
@@ -34,7 +59,7 @@ Legenda
 
 
 ======================================================================
-2. HARDWARE - SISTEMA KV260
+3. HARDWARE - SISTEMA KV260
 ======================================================================
 [ ] B-10  Fmax di sistema: sweep di pl_clk0, bitstream e prova su scheda
           alla frequenza trovata
@@ -44,7 +69,7 @@ Legenda
 
 
 ======================================================================
-3. METRICHE E DATASET DI TESI
+4. METRICHE E DATASET DI TESI
 ======================================================================
 [~] B-05  Dataset: area stimata vs reale, II di sintesi vs II in cosim,
           TP/area per algoritmo
@@ -56,17 +81,6 @@ Legenda
     SAIF dalla cosim, stima vectorless, oppure niente
 [?] Organizzare le prestazioni per configurazione (vecchia voce PRAGMA):
     verificare se è già coperta da results/ e tp_sweep
-
-
-======================================================================
-4. STATO DELL'ARTE
-======================================================================
-[ ] Nuovo documento SOTA che sostituisce posizionamento_sota.md
-    (con b04 e b13, ibrido e standalone)
-[ ] stato_arte_fpga.xlsx: nuovi colori di sfondo per categoria
-    + colonna "Confronto diretto"
-[?] Struttura del documento: per algoritmo, per metrica o per vendor
-[?] Pubblico e lunghezza del documento (relatori / capitolo di tesi)
 
 
 ======================================================================
@@ -83,8 +97,11 @@ Legenda
 
 
 ======================================================================
-6. SCRITTURA TESI
+6. SCRITTURA TESI E PRESENTAZIONE
 ======================================================================
+[ ] Iniziare la bozza della tesi, seguendo docs/notes/arco_narrativo.txt
+    (scheletro di tesi e presentazione, da espandere)
+[ ] Iniziare la presentazione, sulla stessa traccia di arco_narrativo.txt
 [ ] Motivazione: MYRTUS Security Manager + Security Levels + crypto-agility
     (la crypto-agility giustifica un acceleratore ibrido rispetto alle standalone?)
 [ ] Stato dell'arte delle implementazioni Ascon, SHA-3 e ibride
