@@ -60,6 +60,7 @@ ascon-sha3-hybrid-hls/            # = workspace Vitis Unified (Vitis-HLS_Compone
 ├── ARCO_NARRATIVO.txt            # filo conduttore del lavoro: scheletro di tesi e presentazione
 ├── POSIZIONAMENTO_SOTA.md        # stato dell'arte e posizionamento del nostro acceleratore
 ├── STATO_ARTE_FPGA.xlsx          # dati completi dello stato dell'arte, con tutte le metriche
+├── OTTIMIZZAZIONI_LOGICHE.md     # ottimizzazioni logiche fatte, scartate e proposte, con le conseguenze sulle prestazioni
 ├── .gitignore  .gitattributes    # esclusi build/cache Vitis; testo normalizzato LF
 │
 ├── Hybrid-Test/                  # componente HLS — variante ibrida (SHA-3 + Ascon, `mode` a runtime)
@@ -101,7 +102,6 @@ ascon-sha3-hybrid-hls/            # = workspace Vitis Unified (Vitis-HLS_Compone
 │       └── results/<piattaforma>/            # result.txt + data.tsv (es. x86_64-wsl, x86_64-native, aarch64-native)
 │
 ├── docs/
-│   ├── optimizations/            # candidati di ottimizzazione logica, uno per variante
 │   ├── reports/                  # report su pragma HLS ed esplorazione delle prestazioni (E0…E12, NE0)
 │   └── presentations/            # slide (latenza software)
 │
@@ -131,7 +131,7 @@ L'integrazione di sistema (B-04, LOG-015) è in `scripts/vivado/`, `results/viva
 | **`Sha-Test/`** | `hash_top` | Implementazione dedicata SHA-3/Keccak. |
 | **`Ascon-Test/`** | `hash_top` | Implementazione dedicata Ascon-Hash. |
 
-Ogni variante è composta da `hash.h`, `hash.cpp`, `main.cpp` e `hls_config.cfg` (C++ dal B-03, LOG-014); i candidati di ottimizzazione a livello logico, ordinati per impatto, sono in `docs/optimizations/ottimizzazioni_logiche_{hybrid,sha3,ascon}.md`.
+Ogni variante è composta da `hash.h`, `hash.cpp`, `main.cpp` e `hls_config.cfg` (C++ dal B-03, LOG-014); le ottimizzazioni logiche fatte, scartate e proposte sono in `OTTIMIZZAZIONI_LOGICHE.md`.
 
 **Due basi di codice:**
 
@@ -212,7 +212,7 @@ Il vincolo strutturale centrale — e uno degli argomenti forti della tesi — �
 - impediscono ad **`ARRAY_PARTITION` di sbloccare l'unrolling** dei loop consumatori;
 - limitano l'**II** raggiungibile dai cicli interni quando servono più di due letture/scritture per ciclo.
 
-La direzione di soluzione, documentata in `ottimizzazioni_logiche.md`, è **indirizzare lo stato solo per word** (`uint64_t q[25]`) e ricostruire le viste a byte via shift/mask, così da abilitare ad esempio:
+La direzione di soluzione, documentata in `OTTIMIZZAZIONI_LOGICHE.md` (B-01), è **indirizzare lo stato solo per word** (`uint64_t q[25]`) e ricostruire le viste a byte via shift/mask, così da abilitare ad esempio:
 
 ```c
 #pragma HLS ARRAY_PARTITION variable=q type=cyclic factor=5 dim=1  // colonne su array separati
@@ -330,7 +330,7 @@ I paper sono organizzati per tema:
 **Fatto (presente nel repo)**
 - [x] Base di codice ibrida funzionante con verifica KAT (SHA-3 + Ascon).
 - [x] Tre varianti (`hybrid`, `sha3`, `ascon`) dopo il **pass di ottimizzazione pragma-only**.
-- [x] Candidati di ottimizzazione logica documentati per variante (`ottimizzazioni_logiche*.md`).
+- [x] Ottimizzazioni logiche fatte, scartate e proposte documentate in `OTTIMIZZAZIONI_LOGICHE.md`.
 - [x] Flusso Vitis HLS completo (csim → synth → cosim → package → impl OOC) sulle tre varianti, timing chiuso a 100 MHz.
 - [x] Benchmark software hybrid vs standalone (parità: SHA3-256 Δ ≈ −0.9%, Ascon ≈ −0.1%, SHA3-512 ≈ +3.8%) — `benchmarks/software-latency/`.
 - [x] Esplorazione delle pragma documentata (`docs/reports/`) e riportata nel codice come commenti `[EXPLORED]`.
@@ -346,7 +346,7 @@ I paper sono organizzati per tema:
 
 *Priorità / test hardware*
 - [ ] Test dell'implementazione ibrida su ARM Kria.
-- [ ] Ottimizzazioni logiche pendenti (`docs/optimizations/`): partizionamento esplicito dello stato e ristrutturazione dei loop, a partire dal ramo Ascon dell'Hybrid.
+- [ ] Ottimizzazioni logiche pendenti (`OTTIMIZZAZIONI_LOGICHE.md`, §5): standalone con l'architettura B-13, Fmax del controllo dell'Hybrid.
 - [x] Integrazione con AXI DMA + test su FPGA Kria (B-03 lato HLS, B-04 sistema e scheda).
 - [ ] Adattare il benchmark software ai sorgenti C++ a stream.
 - [x] Prova su scheda dei bitstream B-04 (`sw/kv260/`): 6 / 6 configurazioni con digest corretti (LOG-015).

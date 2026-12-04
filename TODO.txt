@@ -17,8 +17,6 @@ Legenda
     [ ] PRAGMA_REPORT.md in radice: pragma applicate oggi e prima, e perché
         (base: docs/reports/ pragma-analysis.docx, HLS_Pragma_Report.docx,
         report_pragma_HLS_hash.md, ASCON-SHA_PERFORMANCE.docx, storia git del codice)
-    [ ] Eliminare docs/optimizations/ quando OTTIMIZZAZIONI_LOGICHE.md è pronto
-        (sezione 1)
 [ ] Merge di b13-round-per-cycle su main a ottimizzazioni concluse (LOG-017);
     fino ad allora si lavora su b13-round-per-cycle
 [ ] Reimpacchettare gli IP b13 con ip.version 2.0 prima di usarli in Vivado
@@ -43,13 +41,6 @@ Legenda
     [?] Formato: .md nella repo oppure Doc di Claude
     [?] Struttura del documento: per algoritmo, per metrica o per vendor
     [?] Pubblico e lunghezza (relatori / capitolo di tesi)
-
-[>] OTTIMIZZAZIONI_LOGICHE.md (radice): documento unico delle ottimizzazioni
-    fatte, scartate e proposte rispetto alla baseline (LOG-001 ... LOG-017),
-    ognuna con le conseguenze sulle prestazioni
-    - base di partenza: docs/optimizations/ottimizzazioni_logiche_*.md,
-      fermi a LOG-014 (mancano LOG-015, LOG-016, B-13; nell'ibrido §1 e §2
-      sono ancora tra le proposte ma sono già assorbiti da B-13)
 
 
 ======================================================================
