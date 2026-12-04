@@ -32,7 +32,7 @@ Storico delle modifiche al codice e alla configurazione, dalla base di partenza 
 | [LOG-015](#log-015--b-04-versione-in-band-e-flusso-vivado-per-la-kv260) | 2026-11-12/13 | B-04: versione in-band (senza AXI4-Lite) e flusso Vivado 2025.1.1 per la KV260 (block design, bitstream, prova su scheda) | Hybrid, SHA-3, Ascon |
 | [LOG-016](#log-016--ricerca-della-fmax-per-rtl-e-sweep-del-clock-hls) | 2026-11-20/21 | Ricerca della Fmax per RTL, sweep del clock HLS sull'ibrido, Fmax delle standalone, area equivalente nel posizionamento SOTA | Hybrid, SHA-3, Ascon |
 | [LOG-017](#log-017--b-13-core-a-un-round-per-ciclo-fsm-in-un-loop-pipelinato) | 2026-11-26/27 | B-13: core a un round per ciclo (FSM in un loop pipelinato), quattro ottimizzazioni misurate una alla volta, formula di C_blk corretta (B-11) | Hybrid |
-| [LOG-018](#log-018--ristrutturazione-della-repo-prima-tranche-documenti-di-lavoro-in-radice) | 2026-12-03 | Ristrutturazione della repo, prima tranche: documenti di lavoro in radice (in corso) | — |
+| [LOG-018](#log-018--ristrutturazione-della-repo-prima-tranche-documenti-di-lavoro-in-radice) | 2026-12-03 | Ristrutturazione della repo, prima tranche: documenti di lavoro in radice | — |
 
 ---
 
@@ -908,12 +908,16 @@ Stime csynth (solo per il dataset di B-05, non da citare come area): circa 20 00
 - Ioannou et al. (MECO 2015) era presente due volte, come copia degli atti e come copia IEEE, con lo stesso testo: tenuta la copia IEEE.
 
 **Modifiche — passo 4**
-- Nuovo `OTTIMIZZAZIONI_LOGICHE.md` in radice: un solo documento, organizzato per intervento (baseline, B-01, B-03, B-04, caratterizzazione alla Fmax, B-13), con motivo, modifica e conseguenze misurate per variante; poi le ottimizzazioni scartate (partizionamento automatico, copia locale partizionata, sweep del clock HLS, S4), le proposte aperte (B-14 – B-18) e la corrispondenza con il backlog. Solo dati di questo LOGBOOK e di `results/`; le pragma sono rimandate a `PRAGMA_REPORT.md`.
+- Nuovo `OTTIMIZZAZIONI_LOGICHE.md` in radice: un solo documento, organizzato per intervento (baseline, B-01, B-03, B-04, B-13), con la descrizione della modifica e le prestazioni per variante, più le modifiche aperte (B-17, B-15, B-14). Solo dati di questo LOGBOOK e di `results/`; le pragma sono in `PRAGMA_REPORT.md`.
 - `docs/optimizations/` eliminata: il contenuto dei tre file per variante è in `OTTIMIZZAZIONI_LOGICHE.md`, in questo LOGBOOK (LOG-006) e nei commenti `[EXPLORED]` del codice.
 - Riferimenti aggiornati in `README.md`, `TODO.txt` e nella colonna *Riferimento* del backlog.
 
-**Passi successivi della tranche**
-- `PRAGMA_REPORT.md` in radice (pragma di oggi e di prima, e perché), a partire dai report pragma in `docs/reports/`.
+**Modifiche — passo 5**
+- Nuovo `PRAGMA_REPORT.md` in radice: legenda delle pragma e delle loro interazioni, set iniziale e problemi trovati dall'analisi, pass pragma-only (LOG-003), pragma di interfaccia (B-03, B-04), esplorazioni scartate (E0…E12, stime csynth), `AUTO_PARTITION=off` (B-01), set di pragma del core B-13, pragma attuali per variante. Fonti: questo LOGBOOK, i report di `docs/reports/` (che restano come sorgenti) e i commenti `[WAS]` / `[OPT]` / `[EXPLORED]` del codice.
+- `OTTIMIZZAZIONI_LOGICHE.md`: refusi corretti, "Modifiche aperte" rinumerata da §5 a §4. `ARCO_NARRATIVO.txt`: un refuso.
+- Rimandi del backlog a `OTTIMIZZAZIONI_LOGICHE.md` aggiornati ai titoli delle sezioni (B-01, B-03, B-13, §4).
+
+**Tranche conclusa.** Restano fuori da questa tranche: i report di `docs/reports/`, lasciati come sono.
 
 **Note.** Le voci precedenti (LOG-005, LOG-006, LOG-016, LOG-017) e `docs/reports/riepilogo_LOG-017.md` citano i percorsi vecchi e restano come scritte.
 
@@ -925,13 +929,13 @@ Attività pianificate, in ordine di priorità. Quando un'attività parte, riceve
 
 | ID | Attività | Varianti | Riferimento | Stato |
 |---|---|---|---|---|
-| B-01 | **Rimuovere la `union` su `st`** (LOG-013): stato solo `uint64_t q[25]` (Ascon: `q[5]`), viste a byte ricostruite con shift/mask. Sblocca `ARRAY_PARTITION` sullo stato e II=1 nei loop limitati dalle porte | tutte | `OTTIMIZZAZIONI_LOGICHE.md` §3.1 | fatto (branch `b01-remove-union`) |
-| B-02 | Rompere la dipendenza seriale in `rho_pi()` | Hybrid, SHA-3 | `OTTIMIZZAZIONI_LOGICHE.md` §3.5, §5 | Hybrid: assorbito da B-13 (ρ+π statico, LOG-017); SHA-3: con la standalone B-13 (B-17) |
-| B-03 | **Wrapper AXI4-Stream** (LOG-014: fatto nelle tre varianti; scelto AXI4-Lite + `inlen`/TLAST) (`hls::stream` + `ap_axiu`, TLAST sull'ultimo beat) per l'integrazione con AXI DMA. Da decidere: controllo via AXI-Lite oppure header in-band + `ap_ctrl_none` (32 bit, compatibile con il driver `uniss_dma` di [mdc-suite/AXI-based-driver-applications](https://github.com/mdc-suite/AXI-based-driver-applications)). Bozza AXI-Lite a 8 bit già verificata in C (KAT + TLAST) | Hybrid → poi tutte | `OTTIMIZZAZIONI_LOGICHE.md` §3.2 | fatto (branch `b03-axi-stream`) |
+| B-01 | **Rimuovere la `union` su `st`** (LOG-013): stato solo `uint64_t q[25]` (Ascon: `q[5]`), viste a byte ricostruite con shift/mask. Sblocca `ARRAY_PARTITION` sullo stato e II=1 nei loop limitati dalle porte | tutte | `OTTIMIZZAZIONI_LOGICHE.md`, B-01 | fatto (branch `b01-remove-union`) |
+| B-02 | Rompere la dipendenza seriale in `rho_pi()` | Hybrid, SHA-3 | `OTTIMIZZAZIONI_LOGICHE.md`, B-13 e §4 | Hybrid: assorbito da B-13 (ρ+π statico, LOG-017); SHA-3: con la standalone B-13 (B-17) |
+| B-03 | **Wrapper AXI4-Stream** (LOG-014: fatto nelle tre varianti; scelto AXI4-Lite + `inlen`/TLAST) (`hls::stream` + `ap_axiu`, TLAST sull'ultimo beat) per l'integrazione con AXI DMA. Da decidere: controllo via AXI-Lite oppure header in-band + `ap_ctrl_none` (32 bit, compatibile con il driver `uniss_dma` di [mdc-suite/AXI-based-driver-applications](https://github.com/mdc-suite/AXI-based-driver-applications)). Bozza AXI-Lite a 8 bit già verificata in C (KAT + TLAST) | Hybrid → poi tutte | `OTTIMIZZAZIONI_LOGICHE.md`, B-03 | fatto (branch `b03-axi-stream`) |
 | B-04 | Block design Vivado: Zynq MPSoC + AXI DMA + IP, bitstream/`.xsa`, applicazione di test sulla KV260 (LOG-015: bitstream delle 6 configurazioni `lite` / `ib`; prova su scheda superata in tutte e 6, tutti i digest corretti) | tutte | `scripts/vivado/`, `sw/kv260/` | fatto (branch `b04-vivado`) |
 | B-05 | Dataset di tesi: area stimata vs reale, II di sintesi vs II osservato in cosim, throughput/area per algoritmo (LOG-016: TP/area alla Fmax per le tre varianti `ib`) | tutte | — | in corso |
 | B-06 | Pulizia: rimuovere `keccakf_rndc` non usato in `keccakf_asconp12()` (Hybrid) e le variabili inutilizzate (`i`, `j`) | Hybrid | LOG-001 | superato da B-13 (LOG-017): `keccakf_asconp12()` non esiste più, il core è `round_keccak_ascon()` |
-| B-07 | Ottimizzazioni Ascon minori: ~~azzerare solo 5 word in `hash_init`~~ (fatto in B-01), ~~absorb a granularità di word~~ (fatto in B-03: un beat a 64 bit è una word di rate) | Ascon | `OTTIMIZZAZIONI_LOGICHE.md` §3.1, §3.2 | fatto (LOG-013, LOG-014) |
+| B-07 | Ottimizzazioni Ascon minori: ~~azzerare solo 5 word in `hash_init`~~ (fatto in B-01), ~~absorb a granularità di word~~ (fatto in B-03: un beat a 64 bit è una word di rate) | Ascon | `OTTIMIZZAZIONI_LOGICHE.md`, B-01 e B-03 | fatto (LOG-013, LOG-014) |
 | B-08 | Rivalutare `PIPELINE II=1` su `rounds_loop`: in SHA-3 E5 ≈17× throughput/area a ≈2.8× LUT. Ha senso se la metrica è throughput/area e non area pura; da misurare dopo B-01 | SHA-3, Hybrid | LOG-006 | Hybrid: assorbito da B-13 (un round per ciclo, LOG-017); SHA-3: B-17 |
 | B-09 | Partizionamento esplicito dello stato (`ARRAY_PARTITION`), sbloccato da B-01 (`AUTO_PARTITION=off` di default, LOG-013). È l'intervento con più impatto sui cicli per blocco | Hybrid → poi tutte | LOG-013, LOG-016 | Hybrid: assorbito da B-13 (stato in registri, LOG-017); standalone: B-17 |
 | B-10 | Fmax del sistema sulla KV260 (block design con PS, AXI DMA e SmartConnect): sweep di `pl_clk0` con `build_bd.tcl` (`PL_MHZ`), uscite separate per frequenza, frequenza reale di `pl_clk0` e blocco del percorso critico; bitstream e prova su scheda alla frequenza trovata | Hybrid (poi tutte) | LOG-015, LOG-016 | da fare |

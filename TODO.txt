@@ -13,10 +13,6 @@ Legenda
 ======================================================================
 0. REPO E HOUSEKEEPING
 ======================================================================
-[~] Ristrutturazione della repo, prima tranche (LOG-018)
-    [ ] PRAGMA_REPORT.md in radice: pragma applicate oggi e prima, e perché
-        (base: docs/reports/ pragma-analysis.docx, HLS_Pragma_Report.docx,
-        report_pragma_HLS_hash.md, ASCON-SHA_PERFORMANCE.docx, storia git del codice)
 [ ] Merge di b13-round-per-cycle su main a ottimizzazioni concluse (LOG-017);
     fino ad allora si lavora su b13-round-per-cycle
 [ ] Reimpacchettare gli IP b13 con ip.version 2.0 prima di usarli in Vivado

@@ -2,7 +2,7 @@
 
 Questo documento raccoglie le modifiche alla logica del codice HLS rispetto alla baseline, provate e proposte.
 
-Sono incluse solo le modifiche al codice HLS (permutazioni, stato, infrastruttura) Le pragma sono descritte in `PRAGMA_REPORT.md`. Il dettaglio di ogni intervento (file toccati, verifica, commit) è nella voce del `LOGBOOK.md` indicata.
+Sono incluse solo le modifiche al codice HLS (permutazioni, stato, infrastruttura). Le pragma sono descritte in `PRAGMA_REPORT.md`. Il dettaglio di ogni intervento (file toccati, verifica, commit) è nella voce del `LOGBOOK.md` indicata.
 
 ---
 
@@ -22,9 +22,9 @@ La baseline è il codice di `reference/original-hybrid-code/` , derivato da `tin
 
 **Ristrutturazione HLS**
 
-Il codice originale è stato poi scomposto in funzioni foglia (`theta`, `rho_pi`, `chi`, `iota`, `diffusion`) con etichette assegnate ad esse a ai loop. La funzione `hash_top` è stata creata come interfaccia con array a dimensione fissa per poter sintetizzare il codice.
+Il codice originale è stato poi scomposto in funzioni foglia (`theta`, `rho_pi`, `chi`, `iota`, `diffusion`) con etichette assegnate ad esse e ai loop. La funzione `hash_top` è stata creata come interfaccia con array a dimensione fissa per poter sintetizzare il codice.
 
-Dopodichè sono stati estrapolati i due rami SHA-3 e Ascon con la stessa strutura della variante ibrida, in modo da avere un riferimento architetturale per valutare il costo della cryptoagility.
+Dopodiché sono stati estrapolati i due rami SHA-3 e Ascon con la stessa struttura della variante ibrida, in modo da avere un riferimento architetturale per valutare il costo della cryptoagility.
 
 **Limiti**
 Lo stato è una `union { uint8_t b[200]; uint64_t q[25]; }` dentro `hash_ctx_t`. Questo significa due modi di indirizzare e accedere alla stessa area di memoria. Questo forza lo stato ad andare in memoria senza possibilità di essere partizionato dal tool HLS.
@@ -63,7 +63,7 @@ La versione standalone di ascon usa uno stato di sole 5 word `uint64_t st[5]` el
 
 - **Throughput:** invariato nella configurazione ibrida e aumentato in quelle standalone, soprattutto grazie all'aumento di `f_max`.
 
-- **Frequenza** da capire perchè la frequenza della variante ibrida non sale, bisogna controllare il percorso critico e dare una risposta.
+- **Frequenza** da capire perché la frequenza della variante ibrida non sale, bisogna controllare il percorso critico e dare una risposta.
 
 Da precisare che è stato necessario attivare `AUTO_PARTITION=off`, altrimenti il tool partizionava da solo peggiorando area e prestazioni. Da qua in poi è sempre attivo.
 
@@ -96,7 +96,7 @@ Il codice passa da C a C++.
 
 **Hybrid vs Standalone**
 
-L'acceleratore ibrido non fa risparmiare area rispetto ai due separati perchè con i loop arrotolati la parte condivisa è poca rispetto al controllo aggiunto per gestire i due flussi. Inoltre il throughput è molto peggiore.
+L'acceleratore ibrido non fa risparmiare area rispetto ai due separati perché con i loop arrotolati la parte condivisa è poca rispetto al controllo aggiunto per gestire i due flussi. Inoltre il throughput è molto peggiore.
 
 ### B-04 — Solo AXI4-Stream
 
@@ -110,15 +110,15 @@ Per permettere l'integrazione con il driver `uniss_dma`. tutti i parametri viagg
 | SHA-3 | 2527 / 2613 | 2434 / 2466 | −93 (−3.7 %) / −147 (−5.6 %) |
 | Ascon | 1103 / 1270 | 1033 / 1219 | −70 (−6.3 %) / −51 (−4.0 %) |
 
-Il throughput non cambia perchè la logica interna è la stessa e cambia solo l'interfaccia. L'area si riduce perchè si rimuove l'AXI4-Lite
+Il throughput non cambia perché la logica interna è la stessa e cambia solo l'interfaccia. L'area si riduce perché si rimuove l'AXI4-Lite
 
 ### B-13 — Input Buffer + Round/Ciclo = 1 + χ condiviso
 
 Buffer in ingresso che sfrutta il DMA in parallelo alla permutazione.
 
-Replica della struttura usata dal core RTL dei progettisti di SHA (e dagli altri design allo stato dell'arte) in modo ogni round (cili di permutazione di interna per ogni blocco) impieghi un ciclo di clock. Srotolamento dei loop interni.
+Replica della struttura usata dal core RTL dei progettisti di SHA (e dagli altri design allo stato dell'arte) in modo ogni round (cicli di permutazione di interna per ogni blocco) impieghi un ciclo di clock. Srotolamento dei loop interni.
 
-Prima la funzione di permutazione non era srotolabile internamente perchè il percorso dipendeva runtime da mode (ascon o sha) limitando l'obiettivo di un round per ciclo, che limitava a sua volta il throughput.
+Prima la funzione di permutazione non era srotolabile internamente perché il percorso dipendeva runtime da mode (ascon o sha) limitando l'obiettivo di un round per ciclo, che limitava a sua volta il throughput.
 
 La funzione χ (chi), ovvero il layer nonlineare, ora viene condivisa totalmente dai due algoritmi, in modalità SHA si usano tutte e 5 le lane mentre ascon è mappato per usare solo la riga y=0 dello stato con dei mux in ingresso. 
 
@@ -140,10 +140,10 @@ La `f_max` è limitata dalla logica di controllo (dimensione dei dati) e non dal
 
 ---
 
-## 5. Modifiche aperte
+## 4. Modifiche aperte
 
 | ID | Proposta |
 |---|---|
-| B-17 | Sintetizzare le verisoni standalone parallele all'ultima architettura ibrida |
+| B-17 | Sintetizzare le versioni standalone parallele all'ultima architettura ibrida |
 | B-15 | Ottimizzare il controllo |
 | B-14 | Aumentare ascon a 2 round per ciclo sfruttando la permutazione condivisa con sha che ha round doppi | 

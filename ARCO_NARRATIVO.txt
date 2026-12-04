@@ -51,7 +51,7 @@ Confronto software degli algoritmi in diverse implementazioni e configurazioni e
 Confronto risorse occupate tra gli acceleratori allo stato dell'arte e acceleratore ibrido.
 Confronto versioni standalone vs ibrida per prestazioni e area occupata
 
-Le verisioni standalone servono come riferimento architetturale per valutare il costo della cryptoagility. Condividono quindi la stessa struttura della variante ibrida. I core RTL di entrambi gli algoritmi servono invece come riferimento allo stato dell'arte per prestazioni e area.
+Le versioni standalone servono come riferimento architetturale per valutare il costo della cryptoagility. Condividono quindi la stessa struttura della variante ibrida. I core RTL di entrambi gli algoritmi servono invece come riferimento allo stato dell'arte per prestazioni e area.
 
 
 CASO D'USO - Scenario MYRTUS

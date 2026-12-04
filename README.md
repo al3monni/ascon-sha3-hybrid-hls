@@ -60,7 +60,8 @@ ascon-sha3-hybrid-hls/            # = workspace Vitis Unified (Vitis-HLS_Compone
 ├── ARCO_NARRATIVO.txt            # filo conduttore del lavoro: scheletro di tesi e presentazione
 ├── POSIZIONAMENTO_SOTA.md        # stato dell'arte e posizionamento del nostro acceleratore
 ├── STATO_ARTE_FPGA.xlsx          # dati completi dello stato dell'arte, con tutte le metriche
-├── OTTIMIZZAZIONI_LOGICHE.md     # ottimizzazioni logiche fatte, scartate e proposte, con le conseguenze sulle prestazioni
+├── OTTIMIZZAZIONI_LOGICHE.md     # ottimizzazioni logiche fatte e proposte, con le conseguenze sulle prestazioni
+├── PRAGMA_REPORT.md              # pragma HLS iniziali, attuali e scartate, con il motivo di ogni cambio
 ├── .gitignore  .gitattributes    # esclusi build/cache Vitis; testo normalizzato LF
 │
 ├── Hybrid-Test/                  # componente HLS — variante ibrida (SHA-3 + Ascon, `mode` a runtime)
@@ -131,7 +132,7 @@ L'integrazione di sistema (B-04, LOG-015) è in `scripts/vivado/`, `results/viva
 | **`Sha-Test/`** | `hash_top` | Implementazione dedicata SHA-3/Keccak. |
 | **`Ascon-Test/`** | `hash_top` | Implementazione dedicata Ascon-Hash. |
 
-Ogni variante è composta da `hash.h`, `hash.cpp`, `main.cpp` e `hls_config.cfg` (C++ dal B-03, LOG-014); le ottimizzazioni logiche fatte, scartate e proposte sono in `OTTIMIZZAZIONI_LOGICHE.md`.
+Ogni variante è composta da `hash.h`, `hash.cpp`, `main.cpp` e `hls_config.cfg` (C++ dal B-03, LOG-014); le ottimizzazioni logiche fatte e proposte sono in `OTTIMIZZAZIONI_LOGICHE.md`, le pragma in `PRAGMA_REPORT.md`.
 
 **Due basi di codice:**
 
@@ -330,10 +331,10 @@ I paper sono organizzati per tema:
 **Fatto (presente nel repo)**
 - [x] Base di codice ibrida funzionante con verifica KAT (SHA-3 + Ascon).
 - [x] Tre varianti (`hybrid`, `sha3`, `ascon`) dopo il **pass di ottimizzazione pragma-only**.
-- [x] Ottimizzazioni logiche fatte, scartate e proposte documentate in `OTTIMIZZAZIONI_LOGICHE.md`.
+- [x] Ottimizzazioni logiche fatte e proposte documentate in `OTTIMIZZAZIONI_LOGICHE.md`.
 - [x] Flusso Vitis HLS completo (csim → synth → cosim → package → impl OOC) sulle tre varianti, timing chiuso a 100 MHz.
 - [x] Benchmark software hybrid vs standalone (parità: SHA3-256 Δ ≈ −0.9%, Ascon ≈ −0.1%, SHA3-512 ≈ +3.8%) — `benchmarks/software-latency/`.
-- [x] Esplorazione delle pragma documentata (`docs/reports/`) e riportata nel codice come commenti `[EXPLORED]`.
+- [x] Esplorazione delle pragma documentata (`PRAGMA_REPORT.md`, sorgenti in `docs/reports/`) e riportata nel codice come commenti `[EXPLORED]`.
 - [x] Repo allineata al workspace Vitis locale + `LOGBOOK.md`.
 - [x] Flusso HLS da Tcl, sweep del clock (10 / 6.67 / 5 / 4 ns) e risultati per versione di design (`results/hls/<design>/`).
 - [x] Testbench in modalità throughput (`-argv <algo>`, cicli per blocco da due transazioni RTL).
@@ -346,7 +347,7 @@ I paper sono organizzati per tema:
 
 *Priorità / test hardware*
 - [ ] Test dell'implementazione ibrida su ARM Kria.
-- [ ] Ottimizzazioni logiche pendenti (`OTTIMIZZAZIONI_LOGICHE.md`, §5): standalone con l'architettura B-13, Fmax del controllo dell'Hybrid.
+- [ ] Ottimizzazioni logiche pendenti (`OTTIMIZZAZIONI_LOGICHE.md`, §4): standalone con l'architettura B-13, Fmax del controllo dell'Hybrid.
 - [x] Integrazione con AXI DMA + test su FPGA Kria (B-03 lato HLS, B-04 sistema e scheda).
 - [ ] Adattare il benchmark software ai sorgenti C++ a stream.
 - [x] Prova su scheda dei bitstream B-04 (`sw/kv260/`): 6 / 6 configurazioni con digest corretti (LOG-015).
