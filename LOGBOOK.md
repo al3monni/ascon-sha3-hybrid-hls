@@ -33,6 +33,7 @@ Storico delle modifiche al codice e alla configurazione, dalla base di partenza 
 | [LOG-016](#log-016--ricerca-della-fmax-per-rtl-e-sweep-del-clock-hls) | 2026-11-20/21 | Ricerca della Fmax per RTL, sweep del clock HLS sull'ibrido, Fmax delle standalone, area equivalente nel posizionamento SOTA | Hybrid, SHA-3, Ascon |
 | [LOG-017](#log-017--b-13-core-a-un-round-per-ciclo-fsm-in-un-loop-pipelinato) | 2026-11-26/27 | B-13: core a un round per ciclo (FSM in un loop pipelinato), quattro ottimizzazioni misurate una alla volta, formula di C_blk corretta (B-11) | Hybrid |
 | [LOG-018](#log-018--ristrutturazione-della-repo-prima-tranche-documenti-di-lavoro-in-radice) | 2026-12-03 | Ristrutturazione della repo, prima tranche: documenti di lavoro in radice | — |
+| [LOG-019](#log-019--posizionamento-sota-riscritto-ed-excel-dello-stato-dellarte-aggiornato) | 2026-12-04 | Posizionamento SOTA riscritto (per algoritmo, con b04 e B-13) ed Excel dello stato dell'arte aggiornato | Hybrid, SHA-3, Ascon |
 
 ---
 
@@ -922,6 +923,40 @@ Stime csynth (solo per il dataset di B-05, non da citare come area): circa 20 00
 **Integrazione in `main` (2026-12-04).** `b13-round-per-cycle` (B-13 e questa tranche) è integrato in `main`. B-13 rispetta la regola di LOG-012: cosim PASS e voce nel LOGBOOK (LOG-017). Il merge, inizialmente rimandato alla fine delle ottimizzazioni, è anticipato: le ottimizzazioni successive partono da branch dedicati (B-15: `b15-control-ascon2`). `main` non aveva commit propri rispetto a `b13-round-per-cycle`, quindi l'integrazione è un fast-forward.
 
 **Note.** Le voci precedenti (LOG-005, LOG-006, LOG-016, LOG-017) e `docs/reports/riepilogo_LOG-017.md` citano i percorsi vecchi e restano come scritte.
+
+## LOG-019 — Posizionamento SOTA riscritto ed Excel dello stato dell'arte aggiornato
+
+**Contesto.** Prima task della sezione 1 di `TODO.txt`: presentare lo stato dell'arte e le metriche del nostro acceleratore in forma leggibile. Il `POSIZIONAMENTO_SOTA.md` precedente (LOG-016) era organizzato per gruppi di Pareto, con appendici, e riportava solo b04. Lavoro su `main`, dopo l'integrazione di B-13 (LOG-018).
+
+**Decisioni**
+- Formato `.md` nella repo, struttura per algoritmo (Ascon-Hash256, poi SHA3-256), pubblico: i relatori, circa 10 pagine.
+- Nel testo solo i lavori del confronto diretto: architetture iterative con al più 1 round per ciclo, senza unrolling né pipelining; una sola edizione per benchmark ripetuto (GMU Round 2; Sideris et al. solo *JCEN* 2024); famiglia vicina alla xck26 (slice AMD solo 7-series, Intel da 28 nm, HLS da 7-series). Le risintesi sulla xck26 e il nostro acceleratore sono sempre riportati per intero; altri vendor e IP commerciali compaiono come contesto.
+- Punti esclusi, dominati e fonti in attesa restano solo nell'Excel: non sono più appendici del documento.
+
+**Modifiche**
+- `POSIZIONAMENTO_SOTA.md` riscritto: §1 legenda e metodo (simboli, definizioni, criteri, risintesi sulla xck26); §2 Ascon-Hash256; §3 SHA3-256, con HLS e lavori in slice convertiti in LUT6 eq.; §4 ibrido contro coppia di core dedicati (b04 e B-13 S2) e ibridi in letteratura; §5 limiti e lavoro aperto; fonti citate, con la numerazione del foglio *Fonti*.
+- `STATO_ARTE_FPGA.xlsx`:
+  - sfondo per categoria del dato: nessuno = dichiarato dagli autori, giallo = calcolato da noi, grigio = non dichiarato, azzurro = conversione con la formula (10) di Rubattu et al., verde = misurato da noi sulla xck26. Tolti i font blu e le righe gialle; chiave dei colori nel foglio *Legenda e metodo*;
+  - colonna *Confronto diretto* (✓) nei fogli *AMD – LUT*, *AMD – slice*, *Intel*, *HLS* e *Altre architetture*, al posto delle righe evidenziate;
+  - foglio *xck26 (KV260)*: righe K09–K16, B-13 S1–S4 nelle due modalità (LUT, FF e CLB alla Fmax, *c* dalla cosim di LOG-017);
+  - foglio *Area equivalente*: sezione B-13 in fondo; fronti di Pareto ricalcolati con le righe B-13. Nessun punto entra o esce dal fronte: cambia solo l'elenco dei dominanti di S20 e S50;
+  - fonte [35] aggiornata.
+- `TODO.txt`: voce della presentazione dei risultati chiusa.
+
+**Verifica.** Ricalcolo completo con LibreOffice: nessun errore di formula, valori di b04 invariati (K07: 5952 LUT6 eq., 17.2 kbps/LUT6 eq.). Lo script dei fronti di Pareto, senza le righe B-13, riproduce i fronti già presenti nel foglio. I numeri del documento sono controllati contro l'Excel.
+
+**Risultati — B-13 S2 sulla xck26 (post-route OOC, alla Fmax di 310 MHz)**
+
+| Modo | LUT | CLB | LUT6 eq. | c | TP (Mbps) | TP/LUT (kbps) | TP/LUT6 eq. (kbps) |
+|---|---|---|---|---|---|---|---|
+| SHA3-256 | 5495 | 969 | 7752 | 25 | 13491.2 | 2455.2 | 1740.4 |
+| Ascon-Hash256 | 5495 | 969 | 7752 | 13 | 1526.2 | 277.7 | 196.9 |
+
+- Contro la coppia ascon-verilog + Keccak team (K01 + K03): −4.8 % LUT ma +14.4 % LUT6 eq.; TP al 74 % (SHA3-256) e al 57 % (Ascon) dei core dedicati. Il netlist HLS riempie le CLB al 70.9 %, la coppia RTL all'85.2 %.
+- In LUT6 eq. S2 è dominato, in modo SHA3-256, da K03 e dai core 1 r/c in slice di Sideris et al. (distacco in TP/LUT6 eq. di 2.6–3.0 volte); in modo Ascon da K01 e K02.
+- CLB degli altri step alla rispettiva Fmax: S1 962, S3 993, S4 1217.
+
+**Note.** Le CLB non sono nei report raccolti in `results/fmax/b13-s*/` (`export_impl.rpt` riporta LUT, FF, DSP, BRAM, URAM e SRL): vengono da `hash_top_export.rpt` del build locale, non versionato, e coincidono con `bd_0_wrapper_utilization_placed.rpt` di `impl_1`. Il documento precedente resta nella storia di git.
 
 ---
 

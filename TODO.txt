@@ -1,5 +1,5 @@
 TODO - ascon-sha3-hybrid-hls
-Aggiornato: 2026-12-04 (ultimo lavoro: LOG-018; B-13 e LOG-018 integrati in main)
+Aggiornato: 2026-12-04 (ultimo lavoro: LOG-019, posizionamento SOTA e Excel)
 
 Legenda
   [>]   prossima task (si fa subito)
@@ -22,20 +22,6 @@ Legenda
 ======================================================================
 1. PROSSIME TASK - DOCUMENTI DEI RISULTATI
 ======================================================================
-[>] Presentazione dei risultati: documento SOTA + metriche del nostro
-    acceleratore, in forma leggibile
-    - POSIZIONAMENTO_SOTA.md (radice), riscritto: stato dell'arte e nostro
-      posizionamento, solo con un subset dei lavori scelti
-    - accompagnato da STATO_ARTE_FPGA.xlsx completo, con tutte le metriche
-    - include b04 e b13, ibrido e standalone
-    - metriche nostre: quelle già calcolate (Fmax, cicli/blocco, TP, area,
-      TP/area, area equivalente); quelle mancanti sono nella sezione 4
-    [ ] STATO_ARTE_FPGA.xlsx: nuovi colori di sfondo per categoria
-        + colonna "Confronto diretto"
-    [?] Formato: .md nella repo oppure Doc di Claude
-    [?] Struttura del documento: per algoritmo, per metrica o per vendor
-    [?] Pubblico e lunghezza (relatori / capitolo di tesi)
-
 [ ] PRAGMA_REPORT.md: da ripassare (Alessandro). La versione committata
     (LOG-018) va bene come base, ma va rivista; se B-15 cambia le pragma,
     aggiornare anche le sezioni 7 e 8
