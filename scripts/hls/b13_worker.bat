@@ -17,7 +17,8 @@ rem   A failing step is logged and the steps that need its output are skipped.
 rem   Always ends by writing logs\b13\<DESIGN>\done.flag (read by run_b13.bat).
 rem   No goto / call :label (safe with LF line endings, as run_fmax_night.bat).
 rem
-rem Optional environment: B13_ALGOS (default: per variant, below), B13_MAX_RUNS [12]
+rem Optional environment: B13_ALGOS (default: per variant, below), B13_MAX_RUNS [12],
+rem                       B13_F_START, B13_FSTEP [OPT] B-15b (Fmax search started high, see below)
 rem Progress : logs\b13\<DESIGN>\progress.txt     Logs: logs\b13\<DESIGN>\*.log
 rem ============================================================================
 setlocal EnableDelayedExpansion
@@ -61,10 +62,18 @@ set "STEPS="
 set "ALGOS="
 set "F_VIVADO="
 rem fmax_search.tcl: bisection (empty F_LIST), resume on, 25 MHz up then 5 MHz (LOG-016)
+rem [WAS] F_START empty (first probe = OOC frequency at 10 ns), STEP_UP 25, no step down
+rem [OPT] B-15b: optional start near the expected Fmax: B13_F_START [MHz] = first probe,
+rem       B13_FSTEP [MHz] = step up while all pass AND step down while all fail, then
+rem       bisection to RES (about 4 probes instead of 10 when the guess is within one step)
 set "F_LIST="
 set "F_START="
+if defined B13_F_START set "F_START=%B13_F_START%"
 set "RESUME=1"
 set "STEP_UP=25"
+set "STEP_DOWN=0"
+if defined B13_FSTEP set "STEP_UP=%B13_FSTEP%"
+if defined B13_FSTEP set "STEP_DOWN=%B13_FSTEP%"
 set "RES=5"
 set "MAX_RUNS=%B13_MAX_RUNS%"
 

@@ -4,15 +4,17 @@
 # Usage    : vitis-run --mode hls --tcl scripts/hls/b13_compare.tcl   (or plain tclsh)
 #            run by run_b13.bat at the end; no tool is run, results only
 # Environment: CMP_DESIGNS (default "b04 b13-s1 b13-s2 b13-s3 b13-s4"),
-#              VARIANT (default Hybrid-Test), CTRL (default ib)
+#              VARIANT (default Hybrid-Test), CTRL (default ib),
+#              CMP_TAG (default b13) [OPT] B-15: name of the table (b13, b15, ...)
 #
 # Inputs, per design D (T_HLS = 10 ns, the RTL of every step):
 #   results/hls/<D>/summary.csv              csynth estimates, OOC @ 10 ns (collect.tcl)
 #   results/hls/<D>/<VDIR>/T_10/csynth.rpt   II of fsm_loop (B-13 designs only)
 #   results/fmax/<D>/<VDIR>/tp_sweep.csv     Fmax, area at Fmax, C_blk, TP, TP/kLUT (tp_analysis.tcl)
 #
-# Output : results/fmax/b13_compare_<VDIR>.txt   readable table
-#          results/fmax/b13_compare_<VDIR>.csv   same values
+# Output : results/fmax/<TAG>_compare_<VDIR>.txt   readable table
+#          results/fmax/<TAG>_compare_<VDIR>.csv   same values
+#          ([WAS] always b13_compare_*: a B-15 run would overwrite the table of LOG-017)
 #
 # Column prefixes, as in collect.tcl - never mix them up in the thesis:
 #   csyn_  Vitis HLS csynth ESTIMATE      everything else: Vivado OOC post-route + cosim cycles
@@ -25,6 +27,7 @@ set VARIANT [env_or VARIANT Hybrid-Test]
 set VDIR    [variant_dir $VARIANT $CTRL]
 set DESIGNS [env_or CMP_DESIGNS "b04 b13-s1 b13-s2 b13-s3 b13-s4"]
 set OUTDIR  [file join $ROOT results fmax]
+set TAG     [env_or CMP_TAG b13]
 file mkdir $OUTDIR
 
 proc rd {path} {
@@ -92,18 +95,29 @@ foreach D $DESIGNS {
 set cols {design csim cosim fsm_II fsm_pipelined csyn_fmax_est_MHz csyn_LUT csyn_FF f_impl_MHz fmax_MHz LUT FF DSP BRAM}
 foreach a $algos { lappend cols c_blk_$a tp_${a}_Mbps tpa_${a}_Mbps_kLUT }
 lappend cols score_geomean_tpa
-set fh [open [file join $OUTDIR b13_compare_$VDIR.csv] w]
+set fh [open [file join $OUTDIR ${TAG}_compare_$VDIR.csv] w]
 puts $fh [join $cols ,]
 foreach r $rows { puts $fh [join [lmap c $cols {get $r $c}] ,] }
 close $fh
 
 # --- readable table ---
-set fh [open [file join $OUTDIR b13_compare_$VDIR.txt] w]
-puts $fh "B-13 (LOG-017) - $VDIR, T_HLS = 10 ns, every RTL at its own Fmax (Vivado OOC post-route)"
+set fh [open [file join $OUTDIR ${TAG}_compare_$VDIR.txt] w]
+puts $fh "[string toupper $TAG] - $VDIR, T_HLS = 10 ns, every RTL at its own Fmax (Vivado OOC post-route)"
 puts $fh "generated: [clock format [clock seconds] -format {%Y-%m-%d %H:%M}]"
 puts $fh ""
-puts $fh "Steps: s1 = 1 round/cycle + shared chi + rate buffer, s2 = + overlap load/permutation,"
-puts $fh "       s3 = + precomputed Ascon initial state, s4 = + absorb XOR fused into round 0."
+# [WAS] if {$TAG eq "b15"}   [OPT] B-15b: tags b15 and b15b
+if {[string match b15* $TAG]} {
+    puts $fh "Designs: b13-s2 = B-13 step 2 (LOG-017, the reference), b15 = b13-s2 + B-15 control"
+    puts $fh "         (exact widths, lane bit masks, flags, registered non-blocking output),"
+    puts $fh "         b15-a2 = b15 + Ascon 2 rounds/cycle on rows 0 and 1 of the chi (LOG-020)."
+    if {$TAG eq "b15b"} {
+        puts $fh "         b15b = b15 with the rate buffer bookkept by 5-bit indices (indexed write,"
+        puts $fh "         k < w) instead of lane bit masks (LOG-020, B-15b)."
+    }
+} else {
+    puts $fh "Steps: s1 = 1 round/cycle + shared chi + rate buffer, s2 = + overlap load/permutation,"
+    puts $fh "       s3 = + precomputed Ascon initial state, s4 = + absorb XOR fused into round 0."
+}
 puts $fh "b04 = previous design (rolled rounds, LOG-016)."
 puts $fh ""
 puts $fh "1) Checks and HLS estimates (csyn_ = Vitis HLS ESTIMATE, not to be reported as area)"
@@ -128,10 +142,14 @@ foreach r $rows {
 }
 puts $fh ""
 puts $fh "Expected C_blk from the csim of the FSM (cycles per block, SHA3-256 / SHA3-512 / Ascon):"
-puts $fh "  s1 42 / 34 / 14   s2 25 / 25 / 13   s3 25 / 25 / 13   s4 24 / 24 / 12"
-puts $fh "fsm_II must be 1 in every B-13 design: II = 2 would double every cycle count."
+if {[string match b15* $TAG]} {
+    puts $fh "  b13-s2 25 / 25 / 13   b15 25 / 25 / 13   b15-a2 25 / 25 / 7   b15b 25 / 25 / 13"
+} else {
+    puts $fh "  s1 42 / 34 / 14   s2 25 / 25 / 13   s3 25 / 25 / 13   s4 24 / 24 / 12"
+}
+puts $fh "fsm_II must be 1 in every B-13 / B-15 design: II = 2 would double every cycle count."
 puts $fh "score = geometric mean of TP/kLUT over the algorithms (tp_analysis.tcl)."
 close $fh
 
-puts [rd [file join $OUTDIR b13_compare_$VDIR.txt]]
+puts [rd [file join $OUTDIR ${TAG}_compare_$VDIR.txt]]
 exit

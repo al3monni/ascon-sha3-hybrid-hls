@@ -192,7 +192,10 @@ proc col_archive {comp dst} {
 #       the throughput configs to steady state). Written by the first collect of the design,
 #       never overwritten: a later collect must not replace it with a newer testbench.
 proc col_tb_snapshot {variant dst} {
-    regsub {-(ib|lite)$} $variant "" src
+    # [WAS] regsub {-(ib|lite)$} $variant "" src
+    # [OPT] LOG-020 fix: "--" ends the options, otherwise Tcl parses the pattern (it starts
+    #       with "-") as an option and collect.tcl aborts before writing summary.csv
+    regsub -- {-(ib|lite)$} $variant "" src
     set tb  [file join $::ROOT $src main.cpp]
     set out [file join $dst tb_main.cpp]
     if {[file exists $tb] && ![file exists $out]} {

@@ -8,6 +8,7 @@
 #include <vector>
 #include "hash.h"
 double g_stall_p = 0.0;
+double g_bp_p = 0.0;     // [B-15] output back-pressure (write_nb fails)
 long   g_cyc = 0;
 static void mk(std::vector<uint8_t> &m, int n, int seed) { m.resize(n); for (int i = 0; i < n; i++) m[i] = (uint8_t)(i * 167 + 13 + 31 * seed); }
 static void send(hls::stream<axis64_t> &in, const std::vector<uint8_t> &m, int mdlen, int mode) {
@@ -43,7 +44,7 @@ static int run(const std::vector<uint8_t> &m, int mdlen, int mode, uint8_t *md, 
 }
 static std::string hex(const uint8_t *d, int n) { std::string s; char b[3]; for (int i = 0; i < n; i++) { snprintf(b, 3, "%02x", d[i]); s += b; } return s; }
 int main(int argc, char **argv) {
-    g_stall_p = argc > 2 ? atof(argv[2]) : 0.0; srand(1);
+    g_stall_p = argc > 2 ? atof(argv[2]) : 0.0; g_bp_p = argc > 3 ? atof(argv[3]) : 0.0; srand(1);
     FILE *f = fopen(argv[1], "r"); if (!f) return 2;
     int mode, mdlen, seed, n, fails = 0, cases = 0; char ref[200];
     long cyc_tab[2][5][701] = {};   // [seed][algo][len]
@@ -54,7 +55,7 @@ int main(int argc, char **argv) {
         int a = mode ? (mdlen == 28 ? 0 : mdlen == 32 ? 1 : mdlen == 48 ? 2 : 3) : 4; cyc_tab[seed][a][n] = cyc;
     }
     fclose(f);
-    printf("differential: %d cases, %d failures (stall p = %.2f)\n", cases, fails, g_stall_p);
+    printf("differential: %d cases, %d failures (input stall p = %.2f, output back-pressure p = %.2f)\n", cases, fails, g_stall_p, g_bp_p);
     // back-to-back: two messages in the same input stream (ib: the next header already queued)
     { hls::stream<axis64_t> in, out; std::vector<uint8_t> a, b; mk(a, 137, 0); mk(b, 23, 1);
       send(in, a, 32, 1); send(in, b, 32, 0); uint8_t m1[64], m2[64]; int s1 = -1, s2 = -1, e = 0;
@@ -68,7 +69,7 @@ int main(int argc, char **argv) {
     { std::vector<uint8_t> m; mk(m, 50, 0); uint8_t md[64]; int st = -1; long c;
       int e = run(m, 20, 1, md, &st, &c);
       printf("mdlen=20 (unsupported): status=%d protocol errors=%d -> %s\n", st, e, (e == 0 && st == HASH_ST_PARAM) ? "OK" : "FAIL"); if (e || st != HASH_ST_PARAM) fails++; }
-    if (g_stall_p == 0) {
+    if (g_stall_p == 0 && g_bp_p == 0) {
         // cycles: per-block slope and short-message latency (fsm_loop iterations; header excluded)
         const char *nm[5] = {"sha3-224", "sha3-256", "sha3-384", "sha3-512", "ascon"}; int rate[5] = {144, 136, 104, 72, 8};
         for (int a = 0; a < 5; a++) { int r = rate[a], k = 600 / r;

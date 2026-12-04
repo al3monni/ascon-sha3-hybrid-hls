@@ -69,6 +69,17 @@ set CTRL_CFLAGS [expr {$CTRL eq "ib" ? "-DHASH_INBAND" : ""}]
 
 set STEP_CFLAGS ""
 if {[regexp {^b13-s([1-4])$} $DESIGN -> b13_step]} { set STEP_CFLAGS "-DB13_STEP=$b13_step" }
+# [OPT] B-15 (LOG-020): B-15 control on the B-13 step 2 configuration, Ascon 1 or 2 rounds/cycle
+#   b15     ->  -DB13_STEP=2 -DASCON_RPC=1 -DB15_BUF_IDX=0
+#   b15-a2  ->  -DB13_STEP=2 -DASCON_RPC=2 -DB15_BUF_IDX=0
+#   Note: from B-15 on the sources have the new control; the b13-s* labels still select the
+#   B-13 steps, but with that control. The b13-s* results of LOG-017 come from commit cd17a9c.
+# [OPT] B-15b (LOG-020): b15 with the rate buffer bookkept by 5-bit indices (hash.h)
+#   b15b    ->  -DB13_STEP=2 -DASCON_RPC=1 -DB15_BUF_IDX=1
+#   [WAS] b15 / b15-a2 without -DB15_BUF_IDX (default 0: same build)
+if {$DESIGN eq "b15"}    { set STEP_CFLAGS "-DB13_STEP=2 -DASCON_RPC=1 -DB15_BUF_IDX=0" }
+if {$DESIGN eq "b15-a2"} { set STEP_CFLAGS "-DB13_STEP=2 -DASCON_RPC=2 -DB15_BUF_IDX=0" }
+if {$DESIGN eq "b15b"}   { set STEP_CFLAGS "-DB13_STEP=2 -DASCON_RPC=1 -DB15_BUF_IDX=1" }
 # [WAS] CTRL_CFLAGS = -DHASH_INBAND (ib) or empty (lite)
 # [OPT] B-13: + the step flag
 set CTRL_CFLAGS [string trim "$CTRL_CFLAGS $STEP_CFLAGS"]
@@ -80,7 +91,8 @@ set IP_LIBRARY hls
 #       logic change of the IP), so that a block design cannot mix up the IPs:
 #       1.0 = b04 and earlier, 2.0 = b13-* (one-round-per-cycle core). The IPs packaged by the
 #       B-13 run of 26-27/11 still carry 1.0: re-package them before using them in Vivado.
-set IP_VERSION [expr {[string match b13-* $DESIGN] ? "2.0" : "1.0"}]
+# [OPT] B-15 (LOG-020): 3.0 = b15* (B-15 control, Ascon 1 or 2 rounds/cycle)
+set IP_VERSION [expr {[string match b15* $DESIGN] ? "3.0" : ([string match b13-* $DESIGN] ? "2.0" : "1.0")}]
 
 # Hybrid-Test -> hybrid, Sha-Test -> sha3, Ascon-Test -> ascon
 proc variant_short {variant} {

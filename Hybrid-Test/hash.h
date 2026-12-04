@@ -8,6 +8,8 @@
 //       Vitis HLS types: they are the reason the Hybrid sources moved to C++.
 #include "hls_stream.h"
 #include "ap_axi_sdata.h"
+// [OPT] B-15 (LOG-020): ap_uint<W>, exact-width registers of the FSM control
+#include "ap_int.h"
 
 // One AXI4-Stream beat = one 64-bit state word: data (TDATA), keep/strb (byte valid), last (TLAST).
 // Byte order (as the AXI DMA packs memory): message byte 8*k + n in TDATA[8n+7 : 8n] of beat k,
@@ -87,12 +89,44 @@ typedef ap_axiu<64, 0, 0, 0> axis64_t;
 #define B13_ASCON_IV  (B13_STEP >= 3)
 #define B13_FUSED_XOR (B13_STEP >= 4)
 
+// ----- B-15 (LOG-020): Ascon rounds per clock cycle -----
+// [WAS] B-13: one round of either permutation per cycle (Ascon p12 = 12 cycles)
+// [OPT] B-15: ASCON_RPC = 2 -> two Ascon rounds per cycle, the second on row 1 of the Keccak chi
+//       (chained after the first, on row 0): p12 = 6 cycles, no extra chi. SHA-3 unchanged.
+//       Set by the design label (b15 -> 1, b15-a2 -> 2, scripts/hls/common.tcl).
+#ifndef ASCON_RPC
+#define ASCON_RPC 1
+#endif
+#if ASCON_RPC != 1 && ASCON_RPC != 2
+#error "ASCON_RPC must be 1 or 2"
+#endif
+
+// ----- B-15b (LOG-020): bookkeeping of the rate buffer -----
+// [WAS] B-15 (b15): lane bit masks wpos / wmask / pmask, conditional write
+//       "if (wpos[k]) buf[k] = dw"
+// [OPT] B-15b: 5-bit word index w and padding lane pw (B-13 bookkeeping on 5 bits instead of
+//       32): indexed write buf[w] = dw, k < w and k == pw compared with a constant.
+//       Everything else of B-15 stays. Set by the design label (b15 -> 0, b15b -> 1).
+//       Measured (LOG-020): -156 LUT vs b15 at the same Fmax (340 MHz). The hypothesis that
+//       the masks cost the +1030 LUT of b15 (from the csynth tables) was wrong: the extra
+//       LUT vs b13-s2 are not in the buffer write. In the generated RTL b15 and b15b forward
+//       the word written by the previous iteration into the absorbed block (18 x 64-bit
+//       bypass), b13-s2 does not: probable cause, not verified.
+#ifndef B15_BUF_IDX
+#define B15_BUF_IDX 0
+#endif
+#if B15_BUF_IDX != 0 && B15_BUF_IDX != 1
+#error "B15_BUF_IDX must be 0 or 1"
+#endif
+
 #define HASH_BUF_W   18         // rate buffer [64-bit words]: largest rate = SHA3-224, 1152 bit
 #define HASH_MAX_OUT 8          // digest beats: at most 8 (SHA3-512)
 
 // [WAS] void keccakf_asconp12 (uint64_t st[25], uint8_t mode);       (one call = 12 / 24 rounds)
 // [OPT] B-13: one call = ONE round of either permutation (combinational, inlined in the FSM)
-void round_keccak_ascon(const uint64_t a[25], uint64_t y[25], bool sha, int r);
+// [WAS] B-13: void round_keccak_ascon(const uint64_t a[25], uint64_t y[25], bool sha, int r);
+// [OPT] B-15: r = cycle of the permutation, 5 bits (Ascon with ASCON_RPC = 2: rounds 2r and 2r+1)
+void round_keccak_ascon(const uint64_t a[25], uint64_t y[25], bool sha, ap_uint<5> r);
 
 // [WAS] int  hash_init   (hash_ctx_t *c, int mdlen, uint8_t mode);
 //       int  hash_absorb (hash_ctx_t *c, hls::stream<axis64_t> &in, int inlen, uint8_t mode, bool ended);

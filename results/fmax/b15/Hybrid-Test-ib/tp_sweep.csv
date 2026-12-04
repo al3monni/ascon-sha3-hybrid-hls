@@ -1,0 +1,2 @@
+T_hls_ns,fmax_MHz,LUT,FF,DSP,BRAM,c_blk_sha3-256,tp_sha3-256_Mbps,tpa_sha3-256_Mbps_kLUT,pareto_sha3-256,lin_sha3-256,c_blk_sha3-512,tp_sha3-512_Mbps,tpa_sha3-512_Mbps_kLUT,pareto_sha3-512,lin_sha3-512,c_blk_ascon,tp_ascon_Mbps,tpa_ascon_Mbps_kLUT,pareto_ascon,lin_ascon,score_geomean_tpa,rank,reference,fmax_stop
+10,340,6585,3471,0,0,25.0,14796.8,2247.05,yes,OK,25.0,7833.6,1189.61,yes,OK,13.0,1673.8,254.19,yes,NA,879.14,1,yes,converged: hi - lo <= 5 MHz

@@ -9,4 +9,7 @@
 #       (b13-s1 .. b13-s4, flag -DB13_STEP in common.tcl); scripts\hls\run_b13.bat runs all
 #       four via DESIGN. This file holds the default for every script:
 #       [WAS] b13-s4 (during the run of LOG-017)  [OPT] LOG-017: b13-s2, the chosen configuration
-b13-s2
+# [OPT] B-15 (LOG-019): b15 = B-15 control on b13-s2 (Ascon 1 round/cycle), the default of the
+#       sources (B13_STEP 2, ASCON_RPC 1); scripts\hls\run_b15.bat runs b15 and b15-a2 via DESIGN.
+#       [WAS] b13-s2
+b15

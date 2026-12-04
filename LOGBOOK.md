@@ -34,6 +34,7 @@ Storico delle modifiche al codice e alla configurazione, dalla base di partenza 
 | [LOG-017](#log-017--b-13-core-a-un-round-per-ciclo-fsm-in-un-loop-pipelinato) | 2026-11-26/27 | B-13: core a un round per ciclo (FSM in un loop pipelinato), quattro ottimizzazioni misurate una alla volta, formula di C_blk corretta (B-11) | Hybrid |
 | [LOG-018](#log-018--ristrutturazione-della-repo-prima-tranche-documenti-di-lavoro-in-radice) | 2026-12-03 | Ristrutturazione della repo, prima tranche: documenti di lavoro in radice | — |
 | [LOG-019](#log-019--posizionamento-sota-riscritto-ed-excel-dello-stato-dellarte-aggiornato) | 2026-12-04 | Posizionamento SOTA riscritto (per algoritmo, con b04 e B-13) ed Excel dello stato dell'arte aggiornato | Hybrid, SHA-3, Ascon |
+| [LOG-020](#log-020--b-15-controllo-a-larghezza-minima-ascon-a-2-roundciclo-buffer-a-indici-b-15b) | 2026-12-04 | B-15: controllo a larghezza minima, Ascon a 2 round/ciclo, buffer a indici (B-15b); stop alle ottimizzazioni del controllo (branch `b15-control-ascon2`) | Hybrid |
 
 ---
 
@@ -960,6 +961,80 @@ Stime csynth (solo per il dataset di B-05, non da citare come area): circa 20 00
 
 ---
 
+## LOG-020 — B-15: controllo a larghezza minima, Ascon a 2 round/ciclo, buffer a indici (B-15b)
+
+**Contesto.** In S2 (LOG-017) i percorsi peggiori passavano per la logica di controllo: contatori e comparatori a 32 bit (`b`, `nbeats`), registro del beat di uscita, reset del buffer. B-15 restringe quel controllo. Nello stesso run si misura l'opzione rimandata in LOG-017 (B-14) di Ascon a 2 round/ciclo, con il secondo round sulla riga 1 del χ in cascata alla riga 0: dimezza i cicli della permutazione Ascon senza aggiungere un χ.
+
+**Decisioni**
+- **B-15:** quattro modifiche al solo controllo di S2, introdotte insieme. Stato, buffer, round e pragma restano quelli di LOG-017.
+  1. tipi `ap_uint` a larghezza esatta al posto degli `int` a 32 bit: fase 3 bit, round 5, word di rate 5, word di digest 4, beat 30;
+  2. buffer gestito con maschere di lane: `wpos` (one-hot, abilitazione di scrittura), `wmask` (termometro, maschera dei dati), `pmask` / `pb` (posizione del padding), flag `full`;
+  3. contatore dei beat alla rovescia, con `last_beat` e `msg_end` calcolati un beat prima; lo status viene da due flag che restano alzati (`early`, `late`) al posto del contatore `bt`;
+  4. beat di uscita da un registro (`ob`, `ov`) scritto con `write_nb`, più la fase `P_FLUSH`: il loop non si ferma quando lo stream di uscita non è pronto.
+- **Ascon a 2 round/ciclo** (`ASCON_RPC = 2`): p12 in 6 cicli. I layer lineari di Ascon sono estratti in `ascon_pre()` / `ascon_post()` (inline), così la catena dei due round si legge nel codice.
+- **Due design nello stesso run**, per separare l'effetto delle due modifiche: `b15` (S2 + B-15) e `b15-a2` (`b15` + Ascon a 2 round/ciclo).
+- **B-15b**, dopo l'analisi dei report di `b15`: buffer di nuovo a indici, ma su 5 bit (`w`, `pw`; scrittura `buf[w] = dw`, maschera `k < w`, padding `k == pw`); il resto di B-15 invariato. Design `b15b`.
+
+**Modifiche**
+- `Hybrid-Test/hash.cpp`, annotato [WAS]/[OPT]:
+  - `round_keccak_ascon()`: indice di round `ap_uint<5>`; `ascon_pre()` / `ascon_post()`; con `ASCON_RPC == 2` il secondo round Ascon entra nel χ dalla riga 1 (`b[5..9]`) ed esce da `y[5..9]`. Al posto di `&b[5]` copie esplicite: niente puntatori dentro array partizionati;
+  - `hash_sponge()`: registri di controllo di B-15, fase `P_FLUSH` (`P_DONE` = 6), shift variabili con cast `(int)` espliciti; `B15_BUF_IDX` per B-15b.
+- `Hybrid-Test/hash.h`: `#include "ap_int.h"`; macro `ASCON_RPC` (1 o 2) e `B15_BUF_IDX` (0 o 1), con `#error` sui valori non ammessi; prototipi con `ap_uint<5>`.
+- `scripts/hls/common.tcl`: etichette `b15` (`-DB13_STEP=2 -DASCON_RPC=1 -DB15_BUF_IDX=0`), `b15-a2` (`-DASCON_RPC=2`), `b15b` (`-DB15_BUF_IDX=1`); `IP_VERSION` 3.0 per `b15*`. Le etichette `b13-s*` ora compilano con il controllo di B-15: i risultati di LOG-017 vengono dal commit `cd17a9c` (tag `log017-b13`).
+- `scripts/hls/design.txt`: `b15` ([WAS] `b13-s2`).
+- `scripts/hls/fmax_search.tcl`, `b13_worker.bat`, `run_b13.bat` — **ricerca della Fmax "dall'alto"**. [WAS] prima sonda alla frequenza raggiunta a 10 ns; se la prima sonda falliva, punto medio verso 100 MHz (da 340 MHz sarebbe stato 220). [OPT] prima sonda vicina alla Fmax attesa (`F_START`), poi +`STEP_UP` finché le sonde passano e −`STEP_DOWN` finché falliscono, quindi bisezione a 5 MHz. Si attiva con `B13_F_START` / `B13_FSTEP`; senza, il comportamento è quello di LOG-016 e LOG-017.
+- `scripts/hls/collect.tcl`: `regsub --` in `col_tb_snapshot`. Senza `--` Tcl leggeva il pattern `-(ib|lite)$` come un'opzione e la raccolta si fermava prima di `summary.csv`: il primo run di `b15` si è interrotto prima della ricerca della Fmax.
+- `scripts/hls/b13_compare.tcl`, `run_b13.bat`: tag della tabella (`B13_TAG` → `results/fmax/<tag>_compare_<V>.*`) e lista dei design da confrontare (`B13_CMP`); descrizioni e C_blk attesi per `b15*`.
+- Nuovi: `scripts/hls/run_b15.bat` (`b15` e `b15-a2` in parallelo), `scripts/hls/run_b15b.bat` (`b15b`, Fmax da 340 MHz a passi di 20), `tests/b13_diff/shim/ap_int.h` (versione minima di `ap_uint<W ≤ 64>`).
+- `tests/b13_diff/`: 32 build (step 1–4 × `ASCON_RPC` 1/2 × `B15_BUF_IDX` 0/1 × `ib` / `lite`); oltre alle bolle in ingresso, contropressione casuale in uscita (`write_nb` che fallisce con p = 0.4).
+- Risultati: `results/hls/b15*/`, `results/fmax/b15*/`, `results/fmax/b15_compare_Hybrid-Test-ib.*`, `results/fmax/b15b_compare_Hybrid-Test-ib.*` (quest'ultima con tutti i design).
+
+**Verifica**
+- **Funzionale, senza Vitis** (`tests/b13_diff/run.sh`): le 32 build superano KAT, golden e i 7010 casi, anche con bolle in ingresso e contropressione in uscita, due messaggi consecutivi e `mdlen` non supportato. Cicli per blocco a regime: `b15` e `b15b` 25 / 25 / 13 (come S2), `b15-a2` 25 / 25 / 7.
+- **Vitis HLS e Vivado** (`run_b15.bat` 04/12 10:48–13:25, con un'interruzione dalle 11:07 alle 11:21 per l'errore di `collect.tcl`; `run_b15b.bat` 14:08–15:31):
+  - csim superata con gli header reali di Vitis (`ap_int.h` era stato provato solo con la versione minima); `fsm_loop` pipelinato con **II = 1**, profondità 2 ([WAS] 3 in B-13);
+  - cosim KAT e le 5 cosim di throughput superate; i cicli per blocco coincidono con la csim. La latenza di un messaggio in cosim è invariata rispetto a S2 (`b15` e `b15b`: Ascon da 8 byte 85 cicli, SHA3-256 da 136 byte 78; `b15-a2`: Ascon da 8 byte 49);
+  - ricerca della Fmax: in ogni sonda l'RTL è identico a quello di T_10.
+
+**Risultati** (`results/fmax/b15b_compare_Hybrid-Test-ib.txt`; T_HLS = 10 ns, Vivado OOC post-route, ogni RTL alla propria Fmax; C_blk dalla cosim, a regime)
+
+| Design | Fmax [MHz] (primo fallito) | LUT | FF | C_blk SHA3-256 / SHA3-512 / Ascon | TP [Mbps] SHA3-256 / SHA3-512 / Ascon | TP/kLUT SHA3-256 / SHA3-512 / Ascon | Media geom. TP/kLUT |
+|---|---:|---:|---:|---|---|---|---:|
+| S2 (`b13-s2`, LOG-017) | 310 (315) | 5495 | 3614 | 25 / 25 / 13 | 13491 / 7142 / 1526 | 2455 / 1300 / 278 | **960.6** |
+| `b15` | 340 (345) | 6585 | 3471 | 25 / 25 / 13 | 14797 / 7834 / 1674 | 2247 / 1190 / 254 | 879.1 |
+| `b15-a2` | 240 (245) | 7577 | 3478 | 25 / 25 / 7 | 10445 / 5530 / 2194 | 1378 / 730 / 290 | 662.9 |
+| `b15b` | **340 (345)** | 6429 | 3424 | 25 / 25 / 13 | **14797 / 7834 / 1674** | 2302 / 1218 / 260 | 900.5 |
+
+Primitive Vivado a 10 ns (stesso vincolo per i tre design; `b15-a2` a 10 ns: 7128 LUT, 3463 FF, 1253 CLB):
+
+| Design | LUT6 | LUT5 | LUT4 | LUT3 | LUT2 | LUT1 | MUXF7 | CARRY8 | LUT | FF | CLB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| S2 | 3149 | 1287 | 488 | 249 | 756 | 40 | 370 | 100 | 5458 | 3613 | 1019 |
+| `b15` | 4511 | 1362 | 642 | 92 | 102 | 7 | 598 | 10 | 6488 | 3471 | 1128 |
+| `b15b` | 4429 | 1291 | 611 | 150 | 76 | 7 | 598 | 10 | 6326 | 3418 | 1085 |
+
+Stime csynth (non da citare come area): 20 962 LUT (`b15`), 22 469 (`b15-a2`), 18 755 (`b15b`), contro 20 011 di S2; Fmax stimata 151.6 / 151.6 / 174.6 MHz.
+
+**Osservazioni**
+- **B-15 toglie il controllo dal percorso critico.** A 340 MHz i 5 percorsi peggiori di `b15` collegano registri dati a 64 bit (`x1`, `x3`, `x4`, `st_2`, `ob_data_1`, nomi assegnati da HLS) con 6 livelli di LUT (2.85–2.91 ns, circa il 73 % in routing); l'ultimo LUT è il mux di inizializzazione del loop, presente su ogni bit dello stato. Nessun contatore o comparatore. In S2 a 310 MHz gli stessi percorsi avevano 7 livelli (3.21 ns). Risultato: +30 MHz (+9.7 %) e throughput +9.7 % su tutti gli algoritmi, con 143 FF in meno. Il guadagno non è attribuibile a una singola delle quattro modifiche, introdotte insieme.
+- **Ma costa area:** +1090 LUT alla Fmax (+19.8 %), quindi TP/kLUT −8.5 %. Nelle primitive i comparatori sono spariti (CARRY8 −90, LUT2 + LUT3 −811), ma LUT6 (+1362) e MUXF7 (+228) sono cresciuti.
+- **B-15b smentisce la prima diagnosi.** Dalle tabelle di csynth i LUT in più sembravano venire dalla scrittura condizionale nel buffer (`if (wpos[k]) buf[k] = dw`: 18 select e 36 mux a 64 bit). Con la scrittura per indice csynth stima 2207 LUT in meno, Vivado ne toglie 162 a 10 ns (156 alla Fmax): quel mux Vivado lo aveva già assorbito nelle abilitazioni dei registri. **Le tabelle di csynth non servono a localizzare l'area post-route.**
+- **Causa probabile, dal Verilog generato (non verificata).** In S2 la lane del blocco da assorbire legge direttamente i registri del buffer, con il confronto `k < w` registrato: il blocco si calcola nel secondo stadio della pipeline. In `b15b` il confronto è combinatorio e il buffer passa per un inoltro (`ap_sig_allocacmp_buf_*`, 18 mux 2:1 a 64 bit) che porta nel blocco la word scritta dall'iterazione precedente: il blocco si calcola nel primo stadio, il buffer si scrive nel secondo. In `b15` lo stesso inoltro c'è in un'altra forma. 18 × 64 = 1152 bit di mux, lo stesso ordine di grandezza dei LUT in più; anche la profondità del loop (2 invece di 3) indica uno scheduling diverso. Ipotesi: il controllo più veloce ha anticipato il calcolo del blocco. Toglierlo richiederebbe un vincolo nella FSM e una pragma `DEPENDENCE` (B-15c, proposta e non fatta: complessità non giustificata dal guadagno atteso).
+- **Ascon a 2 round/ciclo non conviene nell'ibrido.** Ascon passa da 13 a 7 cicli per blocco (throughput Ascon +31 % rispetto a `b15`, miglior TP/kLUT Ascon dei tre: 290), ma la Fmax scende a 240 MHz (−29 %) per tutti gli algoritmi e servono 992 LUT in più. I percorsi peggiori hanno 7–8 livelli (4.0–4.1 ns) e finiscono nelle lane della riga 0. Alcuni partono da lane che Ascon non usa (`st_11`, `st_13`): sono percorsi misti, dati Keccak attraverso la catena Ascon, impossibili in esercizio ma contati dall'analisi statica perché il modo è un segnale a runtime. Il percorso solo Ascon (`x3` → riga 0, 7 livelli, 4.13 ns) è però lungo uguale: dichiarare falsi i percorsi misti non aiuterebbe. Il dato resta utile per una standalone Ascon (B-17), dove il percorso Keccak non c'è.
+- **Variabilità di Vivado (B-18).** `b15b` fallisce a 360 MHz per 7 ps (359 MHz raggiunti); `b15-a2` passa a 240 MHz (4.137 ns), fallisce a 245 (−0.232 ns) e a 250 con WNS −1.403 ns, un esito anomalo rispetto ai vicini. Le Fmax vanno lette con un'incertezza dell'ordine di 5–10 MHz.
+- **Ricerca della Fmax dall'alto:** `b15b` ha richiesto 4 sonde in 70 minuti (340 passa; 360, 350, 345 falliscono), contro 10 sonde in 124 minuti per `b15`.
+- **Rispetto ai core RTL di riferimento** (`b15b`): SHA3-256 14.8 contro 18.2 Gbps di K03 (81 %), TP/kLUT 2302 contro 4097 (56 %); Ascon 1.67 contro 2.69 Gbps di K01.
+- **Configurazione.** S2 resta la migliore in throughput/area (960.6); `b15b` la migliore in throughput assoluto (+9.7 % con +17 % di LUT). La scelta è rimandata alla revisione (B-19).
+
+**Decisione (2026-12-04): ci si ferma con le ottimizzazioni del controllo.** Il sorgente di `hash_sponge()` contiene ora più varianti selezionate da macro (`B13_STEP`, `ASCON_RPC`, `B15_BUF_IDX`) e alcune scelte di B-15 non hanno pagato; inseguire il resto (B-15c) aggiungerebbe complessità per un guadagno incerto. Prossimo passo (B-19): revisione indipendente del design rispetto alla baseline (errori, antipattern HLS, ottimizzazioni da tenere), poi una versione a percorso unico con una guida al codice. Le varianti restano recuperabili dai tag `log017-b13` e `log020-b15`.
+
+**Note**
+- I tre design `b15*` hanno lo stesso VLNV (versione 3.0): un block design ne deve usare uno solo.
+- I log restano in `logs/b13/<design>/`: gli script di B-13 sono riusati.
+- I commenti di `hash.h` e `hash.cpp` su B-15b sono stati corretti dopo la misura: la prima versione attribuiva i LUT in più alla scrittura nel buffer.
+
+---
+
 ## Backlog
 
 Attività pianificate, in ordine di priorità. Quando un'attività parte, riceve un `LOG-NNN`.
@@ -979,9 +1054,11 @@ Attività pianificate, in ordine di priorità. Quando un'attività parte, riceve
 | B-11 | Chiarire lo scarto del 2 % tra `sha3-256` e `sha3-256v` nella cosim di throughput | Hybrid, SHA-3 | LOG-016, LOG-017 | fatto: era la formula di C_blk della versione `ib` (LOG-017) |
 | B-12 | Fmax e TP/area della versione `lite`, a configurazione fissata | tutte | LOG-016 | da fare |
 | B-13 | **Core a un round per ciclo**: FSM in un loop `PIPELINE II=1`, χ condiviso, buffer di rate con overlap; quattro step misurati uno alla volta (LOG-017). Configurazione scelta: S2 | Hybrid | LOG-017 | fatto (branch `b13-round-per-cycle`, integrato in `main` il 2026-12-04) |
-| B-14 | Opzioni architetturali rimandate: unroll a compile-time di più round per ciclo (`UNROLL_K` / `UNROLL_A`), compreso Ascon a 2 round/ciclo sulle righe 0 e 1 del χ in cascata | Hybrid → poi tutte | LOG-017 | da valutare |
-| B-15 | Fmax dell'ibrido B-13: percorsi critici nel controllo (contatori e comparatori a 32 bit di `b` / `nbeats`, registro del beat di uscita, reset del buffer). Contatori più stretti, flag precalcolati, registro di uscita | Hybrid → poi tutte | LOG-017 | da fare |
+| B-14 | Opzioni architetturali rimandate: unroll a compile-time di più round per ciclo (`UNROLL_K` / `UNROLL_A`), compreso Ascon a 2 round/ciclo sulle righe 0 e 1 del χ in cascata | Hybrid → poi tutte | LOG-017, LOG-020 | Ascon 2 round/ciclo misurato (`b15-a2`, LOG-020): scartato per l'ibrido (Fmax −29 %), da riconsiderare nella standalone Ascon (B-17); più round Keccak per ciclo: da valutare |
+| B-15 | Fmax dell'ibrido B-13: percorsi critici nel controllo (contatori e comparatori a 32 bit di `b` / `nbeats`, registro del beat di uscita, reset del buffer). Contatori più stretti, flag precalcolati, registro di uscita | Hybrid → poi tutte | LOG-017, LOG-020 | fatto (LOG-020, branch `b15-control-ascon2`): +30 MHz, +17–20 % di LUT; B-15b misurato, B-15c non fatto; si prosegue con B-19 |
 | B-16 | Costo in area del buffer di rate: variante di S1 con XOR diretto nello stato, senza buffer | Hybrid | LOG-017 | da valutare |
 | B-17 | Standalone SHA-3 e Ascon con l'architettura B-13 (stessi step, senza S4) e confronto ibrido / standalone stessa architettura / core RTL di riferimento | SHA-3, Ascon | LOG-017 | da fare |
-| B-18 | Variabilità di implementazione Vivado: più run (strategie o seed) sugli RTL S2 e S3, prima di attribuire a S3 la perdita di Fmax | Hybrid | LOG-017 | da fare |
+| B-18 | Variabilità di implementazione Vivado: più run (strategie o seed) sugli RTL S2 e S3, prima di attribuire a S3 la perdita di Fmax (LOG-020: fallimenti per pochi ps ed esiti non monotoni in `b15b` e `b15-a2`) | Hybrid | LOG-017, LOG-020 | da fare |
+| B-19 | **Revisione indipendente e versione pulita dell'ibrido**: analisi del design rispetto alla baseline (errori funzionali e di protocollo, antipattern HLS, commenti superati, ottimizzazioni da tenere / semplificare / togliere), poi `hash_sponge()` a percorso unico senza le macro di variante e una guida al codice (registri, larghezze, fasi, pragma); un run finale per i numeri di tesi | Hybrid → poi B-17 | LOG-020 | da fare |
+| B-20 | Ricerca della Fmax con due sonde in parallelo (circa 3.5 GB di RAM per sonda) | tutte | LOG-020 | da valutare |
 | — | Dopo ogni modifica logica che cambia l'IP: incrementare `ip.version` nel package | tutte | — | regola |

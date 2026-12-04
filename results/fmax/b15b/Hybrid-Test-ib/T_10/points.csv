@@ -1,0 +1,5 @@
+f_target_MHz,T_target_ns,post_syn_ns,post_route_ns,wns_ns,timing,f_achieved_MHz,LUT,FF,DSP,BRAM,rtl_same,minutes
+340,2.941,2.252,2.926,0.015,met,341.8,6429,3424,0,0,yes,17.1
+345,2.899,2.252,2.943,-0.044,not_met,339.8,6421,3426,0,0,yes,18.9
+350,2.857,2.252,2.926,-0.069,not_met,341.8,6437,3428,0,0,yes,16.6
+360,2.778,2.252,2.785,-0.007,not_met,359.1,6435,3426,0,0,yes,16.9

@@ -1,0 +1,2 @@
+design,variant,T_hls_ns,csim,csyn_fmax_est_MHz,csyn_LUT,csyn_FF,csyn_BRAM,csyn_lat_max,cosim,cosim_lat_min,cosim_lat_avg,cosim_lat_max,cosim_ii_min,cosim_ii_avg,cosim_ii_max,syn_LUT,syn_FF,syn_BRAM,impl_LUT,impl_FF,impl_DSP,impl_BRAM,impl_CLB,cp_req_ns,cp_syn_ns,cp_impl_ns,wns_ns,timing,f_impl_MHz
+b15-a2,Hybrid-Test-ib,10,PASS,151.55,22469,3278,0,517,Pass,40,95,156,2,44,101,7164,3463,0,7128,3463,0,0,1253,10.000,2.633,6.626,3.373549,met,150.9

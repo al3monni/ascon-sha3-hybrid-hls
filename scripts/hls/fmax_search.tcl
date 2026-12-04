@@ -23,6 +23,11 @@
 #          (results/hls/<DESIGN>/summary.csv, f_impl_MHz), rounded down to RES;
 #       2. while no probe has failed: next = highest pass + STEP_UP;
 #       3. bisection between the highest pass and the lowest fail until hi - lo <= RES.
+#       [OPT] B-15b: search started high (F_START near the expected Fmax, e.g. the Fmax of the
+#       previous design) with STEP_DOWN > 0: while no probe has passed, next = lowest fail -
+#       STEP_DOWN, so the bracket [pass, fail] is found in about 2 probes, then bisection.
+#       [WAS] first probe failed -> midpoint between it and the T_HLS clock (100 MHz at 10 ns):
+#       from 340 MHz that is a jump to 220 MHz, far from the Fmax
 #     P&R is not monotonic in the constraint: the result is the highest PASS seen and every
 #     probe is kept in points.csv. Each probe checks that the RTL is the one of T_<T_HLS>.
 #
@@ -37,6 +42,7 @@
 #   TIME_BUDGET_MIN grid mode: no new probe if it would end after this many minutes (0 = none)
 #   F_START   bisection: first probe [MHz]          (default: from summary.csv, see above)
 #   STEP_UP   [MHz] (default 25)   RES [MHz] (default 5)
+#   STEP_DOWN [MHz] (default 0 = midpoint towards the T_HLS clock, as before) [OPT] B-15b
 #   F_CAP     highest probe [MHz] (default 500)     MAX_RUNS (default 10, new probes only)
 #   RESUME    1 = reload the probes of points.csv and do not re-run them (default 1)
 #
@@ -64,6 +70,8 @@ source [file join [file dirname [file normalize [info script]]] common.tcl]
 set VARIANT  [env_or VARIANT Hybrid-Test]
 set T_HLS    [env_or T_HLS 10]
 set STEP_UP  [env_or STEP_UP 25]
+# [OPT] B-15b: step down from the first failures of a search started high (0 = off)
+set STEP_DOWN [env_or STEP_DOWN 0]
 set RES      [env_or RES 5]
 set F_CAP    [env_or F_CAP 500]
 set MAX_RUNS [env_or MAX_RUNS 10]
@@ -274,7 +282,8 @@ proc update_bounds {f d} {
 #       into a proc so that a resumed search continues where it stopped).
 #       Returns {f ""} or {"" stop_reason}.
 proc bisect_next {} {
-    global lo hi STEP_UP F_CAP T_HLS RES
+    # [WAS] global lo hi STEP_UP F_CAP T_HLS RES   [OPT] B-15b: + STEP_DOWN
+    global lo hi STEP_UP STEP_DOWN F_CAP T_HLS RES
     if {$hi eq ""} {
         # no failure yet: step up
         set f [expr {$lo + $STEP_UP}]
@@ -285,6 +294,8 @@ proc bisect_next {} {
         # the first probe failed: go down towards the known pass at T_HLS
         set fl [expr {1000.0 / $T_HLS}]
         if {$hi - $fl <= $RES} { return [list "" "fail $RES MHz above the T_HLS clock"] }
+        # [OPT] B-15b: search started high: step down from the lowest fail
+        if {$STEP_DOWN > 0 && $hi - $STEP_DOWN > $fl} { return [list [expr {$hi - $STEP_DOWN}] ""] }
         return [list [expr {round(($fl + $hi) / 2.0 / $RES) * $RES}] ""]
     }
     if {$hi - $lo <= $RES} { return [list "" "converged: hi - lo <= $RES MHz"] }

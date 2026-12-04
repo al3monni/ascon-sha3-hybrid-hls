@@ -1,0 +1,26 @@
+B15 - Hybrid-Test-ib, T_HLS = 10 ns, every RTL at its own Fmax (Vivado OOC post-route)
+generated: 2026-12-04 13:25
+
+Designs: b13-s2 = B-13 step 2 (LOG-017, the reference), b15 = b13-s2 + B-15 control
+         (exact widths, lane bit masks, flags, registered non-blocking output),
+         b15-a2 = b15 + Ascon 2 rounds/cycle on rows 0 and 1 of the chi (LOG-020).
+b04 = previous design (rolled rounds, LOG-016).
+
+1) Checks and HLS estimates (csyn_ = Vitis HLS ESTIMATE, not to be reported as area)
+design   csim  cosim fsm_II pipelined csyn_f_MHz csyn_LUT  csyn_FF   f@10ns_MHz
+b04      PASS  Pass  NA     NA        209.10     6511      2664      182.0     
+b13-s2   PASS  Pass  1      yes       183.69     20011     3442      154.8     
+b15      PASS  Pass  1      yes       151.55     20962     3279      172.2     
+b15-a2   PASS  Pass  1      yes       151.55     22469     3278      150.9     
+
+2) Post-route at Fmax + cosim cycles per block (steady state, main.cpp TP_CFG)
+design   Fmax   LUT    FF     | sha3-256: C_blk TP_Mbps TP/kLUT | sha3-512: C_blk TP_Mbps TP/kLUT | ascon: C_blk TP_Mbps TP/kLUT | score
+b04      310    3468   3078   | 3292.0 102.5 29.54           | 3268.7 54.6 15.75            | 449.0 44.2 12.74             | 18.10
+b13-s2   310    5495   3614   | 25.0 13491.2 2455.18         | 25.0 7142.4 1299.80          | 13.0 1526.2 277.74           | 960.57
+b15      340    6585   3471   | 25.0 14796.8 2247.05         | 25.0 7833.6 1189.61          | 13.0 1673.8 254.19           | 879.14
+b15-a2   240    7577   3478   | 25.0 10444.8 1378.49         | 25.0 5529.6 729.79           | 7.0 2194.3 289.60            | 662.93
+
+Expected C_blk from the csim of the FSM (cycles per block, SHA3-256 / SHA3-512 / Ascon):
+  b13-s2 25 / 25 / 13   b15 25 / 25 / 13   b15-a2 25 / 25 / 7
+fsm_II must be 1 in every B-13 / B-15 design: II = 2 would double every cycle count.
+score = geometric mean of TP/kLUT over the algorithms (tp_analysis.tcl).

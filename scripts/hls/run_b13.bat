@@ -21,6 +21,9 @@ rem   B13_VARIANT  [Hybrid-Test]           Sha-Test / Ascon-Test for the standal
 rem   B13_JOBS     [3]                     workers in parallel
 rem   B13_WAIT_MIN [900]                   longest wait for the whole pool [min]
 rem   B13_ALGOS, B13_MAX_RUNS              passed to b13_worker.bat
+rem   B13_F_START, B13_FSTEP               [OPT] B-15b: Fmax search started high (b13_worker.bat)
+rem   B13_CMP      [b04 + B13_DESIGNS]     [OPT] B-15: designs of the final comparison table
+rem   B13_TAG      [b13]                   [OPT] B-15: name of the table, <TAG>_compare_<V>-ib.*
 rem
 rem Progress : logs\b13\progress.txt                (pool: start / end of every worker)
 rem            logs\b13\<DESIGN>\progress.txt       (one line per step of that design)
@@ -96,9 +99,17 @@ rem ---------------------------------------------------------------------------
 set "DESIGN="
 set "VARIANT=%B13_VARIANT%"
 set "CTRL=ib"
-set "CMP_DESIGNS=b04 %B13_DESIGNS%"
-cmd /d /v:off /c "%VITIS_RUN% --mode hls --tcl scripts\hls\b13_compare.tcl" > "%LB%\compare.log" 2>&1
+rem [WAS] set "CMP_DESIGNS=b04 %B13_DESIGNS%"
+rem [OPT] B-15: designs and name of the table from B13_CMP / B13_TAG when set (run_b15.bat)
+if not defined B13_TAG set "B13_TAG=b13"
+if defined B13_CMP (
+    set "CMP_DESIGNS=%B13_CMP%"
+) else (
+    set "CMP_DESIGNS=b04 %B13_DESIGNS%"
+)
+set "CMP_TAG=%B13_TAG%"
+cmd /d /v:off /c "%VITIS_RUN% --mode hls --tcl scripts\hls\b13_compare.tcl" > "%LB%\compare_%B13_TAG%.log" 2>&1
 rem [WAS] results\fmax\b13_compare.txt (name in the message only; the file has the variant in its name)
-echo [!date! !time!] ===== b13 done: results\fmax\b13_compare_%B13_VARIANT%-ib.txt =====>>"%PROG%"
-echo Done: results\fmax\b13_compare_%B13_VARIANT%-ib.txt
+echo [!date! !time!] ===== %B13_TAG% done: results\fmax\%B13_TAG%_compare_%B13_VARIANT%-ib.txt =====>>"%PROG%"
+echo Done: results\fmax\%B13_TAG%_compare_%B13_VARIANT%-ib.txt
 endlocal
