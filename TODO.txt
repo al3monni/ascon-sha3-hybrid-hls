@@ -1,5 +1,5 @@
 TODO - ascon-sha3-hybrid-hls
-Aggiornato: 2026-12-03 (ultimo lavoro: LOG-018, branch b13-round-per-cycle)
+Aggiornato: 2026-12-04 (ultimo lavoro: LOG-018; B-13 e LOG-018 integrati in main)
 
 Legenda
   [>]   prossima task (si fa subito)
@@ -13,8 +13,6 @@ Legenda
 ======================================================================
 0. REPO E HOUSEKEEPING
 ======================================================================
-[ ] Merge di b13-round-per-cycle su main a ottimizzazioni concluse (LOG-017);
-    fino ad allora si lavora su b13-round-per-cycle
 [ ] Reimpacchettare gli IP b13 con ip.version 2.0 prima di usarli in Vivado
 [ ] Aggiornare le istruzioni del progetto Claude (hash() SW e
     ottimizzazioni_logiche.md non esistono più, B-01 chiuso) e i filtri di
@@ -38,6 +36,10 @@ Legenda
     [?] Struttura del documento: per algoritmo, per metrica o per vendor
     [?] Pubblico e lunghezza (relatori / capitolo di tesi)
 
+[ ] PRAGMA_REPORT.md: da ripassare (Alessandro). La versione committata
+    (LOG-018) va bene come base, ma va rivista; se B-15 cambia le pragma,
+    aggiornare anche le sezioni 7 e 8
+
 
 ======================================================================
 2. HARDWARE - CORE (Vitis HLS + Vivado OOC)
@@ -46,8 +48,9 @@ Legenda
           l'architettura B-13 (S1-S3, senza S4), poi confronto:
           ibrido / standalone stessa architettura / core RTL.
           Copre la parte standalone di B-02, B-08, B-09
-[ ] B-15  Fmax dell'ibrido B-13: percorsi critici nel controllo
+[~] B-15  Fmax dell'ibrido B-13: percorsi critici nel controllo
           (contatori e comparatori a 32 bit, registro di uscita, reset del buffer)
+          In corso sul branch locale b15-control-ascon2 (non ancora committato)
 [ ] B-18  Variabilità di implementazione Vivado (seed / strategie) su S2 e S3,
           prima di attribuire a S3 la perdita di Fmax
 [?] B-16  Costo in area del buffer di rate (variante di S1 senza buffer)

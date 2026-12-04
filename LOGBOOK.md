@@ -919,6 +919,8 @@ Stime csynth (solo per il dataset di B-05, non da citare come area): circa 20 00
 
 **Tranche conclusa.** Restano fuori da questa tranche: i report di `docs/reports/`, lasciati come sono.
 
+**Integrazione in `main` (2026-12-04).** `b13-round-per-cycle` (B-13 e questa tranche) è integrato in `main`. B-13 rispetta la regola di LOG-012: cosim PASS e voce nel LOGBOOK (LOG-017). Il merge, inizialmente rimandato alla fine delle ottimizzazioni, è anticipato: le ottimizzazioni successive partono da branch dedicati (B-15: `b15-control-ascon2`). `main` non aveva commit propri rispetto a `b13-round-per-cycle`, quindi l'integrazione è un fast-forward.
+
 **Note.** Le voci precedenti (LOG-005, LOG-006, LOG-016, LOG-017) e `docs/reports/riepilogo_LOG-017.md` citano i percorsi vecchi e restano come scritte.
 
 ---
@@ -941,7 +943,7 @@ Attività pianificate, in ordine di priorità. Quando un'attività parte, riceve
 | B-10 | Fmax del sistema sulla KV260 (block design con PS, AXI DMA e SmartConnect): sweep di `pl_clk0` con `build_bd.tcl` (`PL_MHZ`), uscite separate per frequenza, frequenza reale di `pl_clk0` e blocco del percorso critico; bitstream e prova su scheda alla frequenza trovata | Hybrid (poi tutte) | LOG-015, LOG-016 | da fare |
 | B-11 | Chiarire lo scarto del 2 % tra `sha3-256` e `sha3-256v` nella cosim di throughput | Hybrid, SHA-3 | LOG-016, LOG-017 | fatto: era la formula di C_blk della versione `ib` (LOG-017) |
 | B-12 | Fmax e TP/area della versione `lite`, a configurazione fissata | tutte | LOG-016 | da fare |
-| B-13 | **Core a un round per ciclo**: FSM in un loop `PIPELINE II=1`, χ condiviso, buffer di rate con overlap; quattro step misurati uno alla volta (LOG-017). Configurazione scelta: S2 | Hybrid | LOG-017 | fatto (branch `b13-round-per-cycle`); merge su `main` rimandato a ottimizzazioni concluse |
+| B-13 | **Core a un round per ciclo**: FSM in un loop `PIPELINE II=1`, χ condiviso, buffer di rate con overlap; quattro step misurati uno alla volta (LOG-017). Configurazione scelta: S2 | Hybrid | LOG-017 | fatto (branch `b13-round-per-cycle`, integrato in `main` il 2026-12-04) |
 | B-14 | Opzioni architetturali rimandate: unroll a compile-time di più round per ciclo (`UNROLL_K` / `UNROLL_A`), compreso Ascon a 2 round/ciclo sulle righe 0 e 1 del χ in cascata | Hybrid → poi tutte | LOG-017 | da valutare |
 | B-15 | Fmax dell'ibrido B-13: percorsi critici nel controllo (contatori e comparatori a 32 bit di `b` / `nbeats`, registro del beat di uscita, reset del buffer). Contatori più stretti, flag precalcolati, registro di uscita | Hybrid → poi tutte | LOG-017 | da fare |
 | B-16 | Costo in area del buffer di rate: variante di S1 con XOR diretto nello stato, senza buffer | Hybrid | LOG-017 | da valutare |
