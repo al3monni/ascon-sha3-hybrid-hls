@@ -1,0 +1,106 @@
+%------------------------------------------------------
+% layout.tex - packages and settings
+%------------------------------------------------------
+
+\makeatletter
+\def\cleardoublepage{\clearpage\if@twoside \ifodd\c@page\else
+\hbox{}
+\thispagestyle{empty}
+\newpage
+\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+%------------------------------------------------------
+% page margins: 2.5 cm, plus 0.5 cm on the left for binding when printed
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{midpage}
+
+%--------------------------
+%Tables
+\usepackage{multirow}
+\usepackage{booktabs}   % \toprule / \midrule / \bottomrule
+\usepackage{siunitx}    % aligned numeric columns (S) and units (\qty, \unit)
+
+%------------------------------------------------------
+%images
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage{subcaption} % \begin{subfigure}{0.48\textwidth} ... \end{subfigure}
+\usepackage{rotating}
+
+
+%------------------------------------------------------
+%languages
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{csquotes}   % recommended by biblatex together with babel
+
+%------------------------------------------------------
+% lists
+\usepackage{enumitem,refcount}
+\setlist[itemize]{itemsep=0mm}
+
+%------------------------------------------------------
+%algorithms and math
+
+\usepackage{amssymb,amsmath}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+%------------------------------------------------------
+% code listings (HLS C/C++ with pragmas)
+\usepackage{listings}
+\lstdefinestyle{hls}{
+    language=C++,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{green!40!black}\itshape,
+    stringstyle=\color{red!60!black},
+    directivestyle=\color{magenta!70!black},   % #pragma HLS, #include, #define
+    morekeywords={uint8_t, uint64_t, ap_uint, ap_int},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    frame=single,
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=4,
+    captionpos=b
+}
+\lstset{style=hls}
+
+%------------------------------------------------------
+% insert a double blank page (lascia un foglio bianco)
+
+\usepackage{afterpage}
+\newcommand{\blankDoublePage}{%
+    \null
+    \thispagestyle{empty}%
+    \addtocounter{page}{-1}%
+    \newpage
+    \null
+        \thispagestyle{empty}%
+        \addtocounter{page}{-1}%
+        \newpage}
+
+%------------------------------------------------------
+% bibliography: biblatex + biber, IEEE style; the .bib is added in main.tex
+\usepackage[backend=biber, style=ieee]{biblatex}
+
+%------------------------------------------------------
+% hyperref: must be loaded last; hidelinks = no coloured boxes
+\usepackage[hidelinks]{hyperref}
+
+%------------------------------------------------------
+
+%------------------------------------------------------
+% abstract: own page, starting from the top (the report class with the
+% titlepage option centres it vertically on the page)
+\renewenvironment{abstract}{%
+    \clearpage
+    \thispagestyle{plain}%
+    \begin{center}\Large\bfseries Abstract\end{center}%
+    \vspace{0.5cm}%
+}{\clearpage}

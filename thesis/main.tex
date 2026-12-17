@@ -1,0 +1,62 @@
+
+%----------------------------------------------------------------%
+
+\documentclass[12pt, a4paper, titlepage]{report}
+
+\input{template/layout}
+
+% bibliography database (exported by Zotero + Better BibTeX)
+\addbibresource{references.bib}
+
+% ----------------------DOCUMENT-BEGINNING------------------------%
+
+\begin{document}
+
+% --------------------------FRONT MATTER--------------------------%
+
+\pagenumbering{roman}
+
+\input{frontmatter/titlepage}
+\input{frontmatter/abstract}
+
+\tableofcontents
+
+% ----------------------------BODY--------------------------------%
+
+% arabic page numbers restart from chapter 1
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapters/1_introduction}
+\input{chapters/2_computing_continuum}
+\input{chapters/3_crypto_background}
+\input{chapters/4_state_of_the_art}
+\input{chapters/5_design}
+\input{chapters/6_methodology}
+\input{chapters/7_results}
+\input{chapters/8_discussion}
+\input{chapters/9_conclusions}
+
+% ------------------------BIBLIOGRAPHY----------------------------%
+
+% bibintoc = bibliography listed in the table of contents
+%\printbibliography[heading=bibintoc]
+
+% ---------------------LISTS OF FIGURES AND TABLES----------------%
+
+% at the end of the thesis, listed in the table of contents
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listfigurename}
+\listoffigures
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{\listtablename}
+\listoftables
+
+% ------------------------END-DOCUMENT---------------------------%
+
+\end{document}
+
+%----------------------------------------------------------------%

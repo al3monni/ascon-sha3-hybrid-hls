@@ -1,0 +1,42 @@
+% ==================================================================
+% Chapter 3 - Cryptographic Background
+% ==================================================================
+
+\chapter{Cryptographic Background}
+\label{ch:crypto-background}
+
+\section{Crypto-Agility}
+\label{sec:bg-crypto-agility}
+
+\subsection{Definition and Principles}
+\label{sec:bg-ca-definition}
+% TODO: definition (NIST CSWP 39): replace algorithms, primitives or parameters quickly,
+%       without redesigning the architecture or interrupting the service.
+
+\subsection{Crypto-Agility in Hardware: Runtime Selection of Primitives}
+\label{sec:bg-ca-hardware}
+% TODO: runtime selection of the security primitive; support both algorithms natively
+%       instead of deploying a dedicated accelerator per algorithm.
+
+\section{Cryptographic Hash Functions}
+\label{sec:bg-hash}
+% TODO
+
+\section{The Sponge Construction}
+\label{sec:bg-sponge}
+% TODO: absorb / squeeze, rate and capacity, padding.
+
+\section{SHA-3 and Keccak-\texorpdfstring{$f$}{f}[1600]}
+\label{sec:bg-sha3}
+% TODO: FIPS 202; state 5x5x64; step mappings theta, rho, pi, chi, iota; 24 rounds.
+
+\section{Ascon-Hash256 and Ascon-\texorpdfstring{$p$}{p}}
+\label{sec:bg-ascon}
+% TODO: NIST SP 800-232; 320-bit state (5 x 64-bit words); constant addition,
+%       substitution layer (5-bit S-box), linear diffusion layer; 12 rounds.
+
+\section{The \texorpdfstring{$\chi$}{chi} Layer: Affine Equivalence between Keccak and Ascon}
+\label{sec:bg-chi}
+% TODO: the Ascon S-box is affine-equivalent to Keccak chi -> basis of the shared datapath.
+%       chi is the only area-heavy component of both permutations; rotations, XORs and
+%       constant additions are cheap in hardware.

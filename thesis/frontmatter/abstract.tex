@@ -1,0 +1,20 @@
+% ---------------------------ABSTRACT----------------------------%
+
+\begin{abstract}
+
+Modern computing infrastructures distribute computation across the computing continuum, from the cloud to fog and edge nodes. Workloads can run in software on general-purpose processors or be accelerated in hardware, and edge devices typically operate under tighter resource constraints. In this context, crypto-agility, the ability of a system to replace cryptographic algorithms, primitives or parameters without redesigning its architecture or interrupting its service, translates into the possibility of selecting the security primitive at runtime. In an edge--fog--cloud continuum such as the one addressed by the MYRTUS project, this means supporting several primitives natively on a node, instead of deploying a new container with a dedicated accelerator for each of them.
+
+FPGAs are a natural target for this kind of acceleration: they offer the performance and energy efficiency of dedicated hardware while remaining reconfigurable, so that new cryptographic standards can be deployed in the field without replacing the device. At the edge, however, this flexibility is bounded by the available resources.
+
+This thesis focuses on two NIST hash standards: SHA-3, a building block of the new post-quantum standards, and Ascon-Hash256, the lightweight cryptography standard for constrained devices. Both are based on the sponge construction and, although their internal structure and parameters differ, their permutations share an affine-equivalent non-linear layer, $\chi$. High-Level Synthesis (HLS), which turns a C/C++ software description into hardware, makes this property easier to exploit: overlapping the two layers and building a common datapath is simpler in software than at register-transfer level, and the approach makes hardware design accessible to engineers without a background in electronics. HLS is used here to design a hybrid hash accelerator in which a single datapath implements both algorithms, selected at runtime, sharing the $\chi$ layer.
+
+The research question is whether such a hybrid accelerator occupies fewer FPGA resources than the sum of two standalone accelerators while achieving performance comparable to the state of the art. The accelerator is developed with AMD Vitis HLS and implemented on the AMD Kria KV260. It is compared with standalone SHA-3 and Ascon accelerators sharing the same architecture, which isolate the cost of crypto-agility, and with state-of-the-art RTL cores, using throughput per area as the main metric. A software benchmark on x86 and ARM platforms completes the comparison.
+
+% TODO: results - area saving with respect to the two standalone accelerators,
+%       throughput/area per algorithm, positioning with respect to the state of the art.
+[Results to be added.]
+
+% TODO: conclusion.
+[Conclusion to be added.]
+
+\end{abstract}

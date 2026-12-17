@@ -66,4 +66,10 @@ SVILUPPI FUTURI
 più versioni dell'acceleratore ibrido in base all'obbiettivo e alla metrica da ottimizzare, area throughput latenza energia
 supportare anche altre funzioni della famiglia di ascon e sha e non solo hash, che sono basate sulla core function condivisibile
 
+verificare che un solo acceleratore con datapath condiviso sia più resistente ai side channels attacks rispetto a) alla stessa cosa in software b)a due acceleratori separati
+
+verificare che il costo di un context switch per gli acceleratori standalone penalizza le performance totali rispetto a acceleratore ibrido
+
+verificare quanta area si risparmia davvero condividendo il chi sull'IP da solo (Vivado OOC), confrontando l'ibrido con una variante con chi duplicato: su FPGA AND e XOR finiscono entrambi in LUT, quindi non è detto che il chi sia il costo dominante
+
 

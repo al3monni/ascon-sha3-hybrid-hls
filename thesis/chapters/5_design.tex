@@ -1,0 +1,32 @@
+% ==================================================================
+% Chapter 5 - Design of the Hybrid Accelerator
+% Source: LOGBOOK.md, OTTIMIZZAZIONI_LOGICHE.md, PRAGMA_REPORT.md
+% ==================================================================
+
+\chapter{Design of the Hybrid Accelerator}
+\label{ch:design}
+
+\section{Baseline and Standalone Variants}
+\label{sec:design-baseline}
+% TODO: hybrid C code derived from tiny_sha3 (Saarinen), runtime `mode' parameter;
+%       standalone SHA-3 and Ascon variants as architectural references.
+
+\section{Pragma-Only Optimization}
+\label{sec:design-pragma}
+% TODO: area-first pass; shared permutation via INLINE off.
+
+\section{Removing the State Union}
+\label{sec:design-union}
+% TODO: B-01 - the union forced the state into a 2-port RAM and blocked ARRAY_PARTITION.
+
+\section{One Round per Cycle with a Shared \texorpdfstring{$\chi$}{chi}}
+\label{sec:design-round-per-cycle}
+% TODO: B-13 - FSM with a single PIPELINE II=1 loop.
+
+\section{Control Path and Maximum Frequency}
+\label{sec:design-control}
+% TODO: B-15 - minimum-width control, critical paths.
+
+\section{Interfaces: AXI4-Stream, Lite and In-Band Variants}
+\label{sec:design-interfaces}
+% TODO: `lite' (parameters on AXI4-Lite) vs `ib' (parameters in the first stream beat).

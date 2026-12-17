@@ -1,0 +1,30 @@
+% ==================================================================
+% Chapter 1 - Introduction
+% Source: ARCO_NARRATIVO.txt (PREMESSE, DOMANDA DI RICERCA)
+% ==================================================================
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Context}
+\label{sec:intro-context}
+% TODO: short overview (details in Chapter 2): computing continuum (edge / fog / cloud);
+%       workloads in SW (CPU, GPU, MCU) or HW-accelerated (ASIC, FPGA);
+%       edge devices are resource-constrained (weaker processors, smaller FPGAs).
+
+\section{Motivation}
+\label{sec:intro-motivation}
+% TODO: crypto-agility at the edge requires optimizing the use of the available resources.
+% TODO: motivation for supporting both hash functions:
+%       SHA-3/SHAKE is part of the PQC standards (ML-KEM, ML-DSA);
+%       Ascon is the NIST lightweight cryptography standard (SP 800-232), NOT a PQC standard.
+% TODO: both are sponge-based and share the chi layer -> a hybrid accelerator can
+%       share part of the datapath.
+
+\section{Research Question}
+\label{sec:intro-rq}
+% TODO: does a hybrid accelerator implementing both Ascon-Hash and SHA-3 use fewer FPGA
+%       resources than the sum of two standalone accelerators, with performance
+%       comparable to the state of the art? Primary metric: throughput/area.
+% TODO: (removed sections, to place here if needed) list of contributions;
+%       thesis outline, one sentence per chapter.
