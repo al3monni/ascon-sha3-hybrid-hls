@@ -86,6 +86,14 @@
         \newpage}
 
 %------------------------------------------------------
+% drafting placeholders (remove before submission)
+
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\figplaceholder}[2]{%
+  \fbox{\parbox[c][0.25\textheight][c]{#1\linewidth}{\centering\small
+  \textbf{FIGURE PLACEHOLDER}\\[0.5em]#2}}}
+
+%------------------------------------------------------
 % bibliography: biblatex + biber, IEEE style; the .bib is added in main.tex
 \usepackage[backend=biber, style=ieee]{biblatex}
 
